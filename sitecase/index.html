@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ETML Cases — Accueil</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07070d;--bg2:#0c0c14;--panel:#12121c;--panel2:#1a1a28;--border:#1e1e30;--border2:#2a2a42;
+  --gold:#e4ae39;--gold2:#f5c842;--goldglow:rgba(228,174,57,.4);
+  --green:#5ec664;--blue:#4b69ff;--purple:#8847ff;--red:#eb4b4b;
+  --consumer:#b0c3d9;--industrial:#5e98d9;--milspec:#4b69ff;
+  --mix-easy:#5ec664;--mix-med:#ffa500;--mix-hard:#eb4b4b;
+}
+html{scroll-behavior:smooth}
+body{min-height:100vh;background:var(--bg);color:#c8d0d9;font-family:'DM Sans',sans-serif;overflow-x:hidden;cursor:default}
+
+#bgCanvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.15) 2px,rgba(0,0,0,.15) 4px);pointer-events:none;z-index:1;animation:scanMove 8s linear infinite}
+@keyframes scanMove{from{background-position:0 0}to{background-position:0 40px}}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 90% 80% at 50% 50%,transparent 40%,rgba(0,0,0,.7) 100%);pointer-events:none;z-index:1}
+
+.navbar{position:sticky;top:0;z-index:200;background:rgba(7,7,13,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border2);padding:0 32px;height:68px;display:flex;align-items:center;justify-content:space-between;animation:slideDown .6s cubic-bezier(.34,.1,.68,.55)}
+@keyframes slideDown{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}
+.nav-logo{font-family:'Orbitron',sans-serif;font-size:16px;font-weight:900;letter-spacing:4px;color:#fff;text-transform:uppercase;display:flex;align-items:center;gap:10px;position:relative}
+.nav-logo::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:linear-gradient(90deg,var(--gold),transparent);animation:logoLine 1.2s .8s ease forwards}
+@keyframes logoLine{to{width:100%}}
+.nav-logo .accent{color:var(--gold);text-shadow:0 0 20px var(--goldglow)}
+.nav-right{display:flex;align-items:center;gap:10px}
+.btn-admin{background:rgba(136,71,255,.12);border:1px solid rgba(136,71,255,.35);color:#a070ff;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:9px 18px;border-radius:6px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.btn-admin::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(136,71,255,.3),transparent);transform:translateX(-100%);transition:transform .3s}
+.btn-admin:hover{border-color:rgba(136,71,255,.7);color:#c090ff;box-shadow:0 0 20px rgba(136,71,255,.3)}
+.btn-admin:hover::before{transform:translateX(0)}
+.btn-history{background:transparent;border:1px solid var(--border2);color:#445;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:8px 14px;border-radius:6px;cursor:pointer;transition:all .2s}
+.btn-history:hover{border-color:#556;color:#778}
+.admin-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(136,71,255,.15);border:1px solid rgba(136,71,255,.4);padding:5px 12px;border-radius:20px;font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;color:#a070ff;letter-spacing:1px;animation:pulseBadge 2s ease infinite}
+@keyframes pulseBadge{0%,100%{box-shadow:0 0 0 0 rgba(136,71,255,.4)}50%{box-shadow:0 0 0 6px rgba(136,71,255,0)}}
+
+.token-bar{position:relative;z-index:10;margin:16px 32px 0;padding:16px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;background:rgba(228,174,57,.05);border:1px solid rgba(228,174,57,.2);border-radius:10px;overflow:hidden;animation:fadeSlideUp .7s .3s cubic-bezier(.34,.1,.68,.55) both}
+.token-bar::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(228,174,57,.08),transparent 50%,rgba(228,174,57,.04));pointer-events:none}
+.token-bar::after{content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(228,174,57,.08),transparent);animation:tokenShine 4s 2s ease infinite}
+@keyframes tokenShine{0%{left:-60%}100%{left:160%}}
+.token-coin{width:52px;height:52px;border-radius:50%;background:conic-gradient(from 0deg,#f0c040,#c8860a,#f0c040);display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:14px;font-weight:900;color:#1a0a00;flex-shrink:0;box-shadow:0 0 20px rgba(228,174,57,.5);animation:coinPulse 3s ease infinite;position:relative}
+.token-coin::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:2px solid rgba(228,174,57,.4);animation:coinRing 2s ease infinite}
+@keyframes coinRing{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.15);opacity:0}}
+@keyframes coinPulse{0%,100%{box-shadow:0 0 20px rgba(228,174,57,.5)}50%{box-shadow:0 0 40px rgba(228,174,57,.8),0 0 60px rgba(228,174,57,.3)}}
+.token-count{font-family:'Orbitron',sans-serif;font-size:32px;font-weight:900;color:#fff;line-height:1;text-shadow:0 0 20px rgba(228,174,57,.4);transition:all .3s}
+.token-label{font-size:11px;color:#667;text-transform:uppercase;letter-spacing:2px;margin-top:2px}
+.token-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.token-msg{font-size:13px;color:#5ec664;font-weight:500;display:none;animation:fadeSlideUp .3s ease}
+
+.limit-bar-wrap{position:relative;z-index:10;margin:10px 32px 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap;animation:fadeSlideUp .7s .4s cubic-bezier(.34,.1,.68,.55) both}
+.limit-bar{display:flex;align-items:center;gap:10px;background:rgba(75,105,255,.07);border:1px solid rgba(75,105,255,.2);border-radius:8px;padding:8px 16px}
+.limit-dots{display:flex;gap:5px}
+.dot{width:14px;height:14px;border-radius:50%;transition:all .3s}
+.dot.used{background:#eb4b4b;box-shadow:0 0 8px rgba(235,75,75,.6)}
+.dot.avail{background:#5ec664;box-shadow:0 0 6px rgba(94,198,100,.4);animation:dotPulse 2s ease infinite}
+@keyframes dotPulse{0%,100%{box-shadow:0 0 6px rgba(94,198,100,.4)}50%{box-shadow:0 0 12px rgba(94,198,100,.7)}}
+.dot.avail:nth-child(2){animation-delay:.2s}
+.dot.avail:nth-child(3){animation-delay:.4s}
+.dot.avail:nth-child(4){animation-delay:.6s}
+.dot.avail:nth-child(5){animation-delay:.8s}
+.limit-label{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;color:#5e98d9}
+.limit-hint{font-size:12px;color:#334}
+
+.hero{position:relative;z-index:10;text-align:center;padding:28px 20px 20px;overflow:hidden}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--gold);background:rgba(228,174,57,.08);border:1px solid rgba(228,174,57,.2);padding:6px 18px;border-radius:20px;margin-bottom:16px;animation:fadeSlideUp .6s .2s both}
+.hero-eyebrow::before,.hero-eyebrow::after{content:'◆';font-size:7px;opacity:.6}
+.hero-title{font-family:'Orbitron',sans-serif;font-size:clamp(38px,7vw,82px);font-weight:900;line-height:.9;letter-spacing:-2px;text-transform:uppercase;color:#fff;margin-bottom:6px;animation:heroReveal .8s .3s cubic-bezier(.34,.1,.68,.55) both}
+@keyframes heroReveal{from{opacity:0;transform:translateY(30px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.hero-title .line1{display:block}
+.hero-title .line2{display:block;background:linear-gradient(135deg,var(--gold),#ff8c42,var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 30px rgba(228,174,57,.5));animation:goldShimmer 3s 1.5s ease infinite}
+@keyframes goldShimmer{0%,100%{filter:drop-shadow(0 0 20px rgba(228,174,57,.4))}50%{filter:drop-shadow(0 0 50px rgba(228,174,57,.8))}}
+.hero-sub{font-size:14px;color:#445;max-width:420px;margin:14px auto 0;line-height:1.7;animation:fadeSlideUp .6s .6s both}
+.hero-deco{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.hero-deco-line{position:absolute;height:1px;background:linear-gradient(90deg,transparent,rgba(228,174,57,.15),transparent);width:100%;animation:decoLine 4s ease infinite}
+.hero-deco-line:nth-child(1){top:20%;animation-delay:0s}
+.hero-deco-line:nth-child(2){top:80%;animation-delay:2s}
+@keyframes decoLine{0%,100%{opacity:0;transform:scaleX(.3)}50%{opacity:1;transform:scaleX(1)}}
+
+.stats-bar{position:relative;z-index:10;display:flex;justify-content:center;margin:0 auto 28px;max-width:600px;background:rgba(255,255,255,.02);border:1px solid var(--border2);border-radius:8px;overflow:hidden;animation:fadeSlideUp .6s .7s both}
+.stat-item{flex:1;text-align:center;padding:16px 8px;border-right:1px solid var(--border);position:relative;overflow:hidden;transition:background .3s}
+.stat-item:last-child{border-right:none}
+.stat-item:hover{background:rgba(228,174,57,.04)}
+.stat-item::before{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:0;height:2px;background:var(--gold);transition:width .3s}
+.stat-item:hover::before{width:60%}
+.stat-num{font-family:'Orbitron',sans-serif;font-size:22px;font-weight:700;color:#fff;line-height:1;text-shadow:0 0 10px rgba(228,174,57,.3)}
+.stat-lbl{font-size:10px;color:#334;text-transform:uppercase;letter-spacing:1.5px;margin-top:4px}
+
+.section{position:relative;z-index:10;max-width:1140px;margin:0 auto;padding:0 24px 80px}
+.section-header{display:flex;align-items:center;gap:16px;margin-bottom:28px;animation:fadeSlideUp .5s both}
+.section-title{font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#445;white-space:nowrap}
+.section-line{flex:1;height:1px;background:linear-gradient(90deg,var(--border2),transparent)}
+.section-count{font-family:'Rajdhani',sans-serif;font-size:11px;color:#2a2a40;background:rgba(255,255,255,.02);border:1px solid var(--border);padding:3px 10px;border-radius:3px}
+
+.cases-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+
+.case-card{position:relative;background:var(--panel);border:1px solid var(--border2);border-radius:10px;overflow:hidden;cursor:pointer;transition:transform .4s cubic-bezier(.34,.1,.68,.55),box-shadow .4s,border-color .3s;text-decoration:none;display:block;animation:cardReveal .6s cubic-bezier(.34,.1,.68,.55) both}
+@keyframes cardReveal{from{opacity:0;transform:translateY(20px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.case-card:nth-child(1){animation-delay:.1s}
+.case-card:nth-child(2){animation-delay:.2s}
+.case-card:nth-child(3){animation-delay:.3s}
+.case-card.locked{cursor:not-allowed;opacity:.35;filter:grayscale(.6)}
+.case-card:not(.locked):hover{transform:translateY(-8px) scale(1.02);border-color:var(--card-color);box-shadow:0 20px 50px rgba(0,0,0,.6),0 0 0 1px var(--card-color),0 0 40px color-mix(in srgb,var(--card-color) 20%,transparent)}
+.case-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--card-color),transparent);transform:scaleX(0);transform-origin:left;transition:transform .4s ease;z-index:5}
+.case-card:not(.locked):hover::before{transform:scaleX(1)}
+.case-card::after{content:'';position:absolute;top:0;left:-100%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.04),transparent);transition:left .6s ease;z-index:4;pointer-events:none}
+.case-card:not(.locked):hover::after{left:150%}
+
+.card-corner{position:absolute;top:0;right:0;width:0;height:0;border-style:solid;border-width:0 32px 32px 0;border-color:transparent var(--card-color) transparent transparent;opacity:.4;transition:opacity .3s}
+.case-card:not(.locked):hover .card-corner{opacity:.8}
+
+.card-art{position:relative;height:130px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.card-art-bg{position:absolute;inset:0;background:radial-gradient(ellipse at center,var(--card-glow) 0%,transparent 70%);opacity:.6;transition:opacity .3s}
+.case-card:not(.locked):hover .card-art-bg{opacity:1}
+.card-art-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:20px 20px}
+.card-icon{position:relative;z-index:2;width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 0 20px var(--card-color));transition:transform .4s cubic-bezier(.34,.1,.68,.55),filter .4s}
+.case-card:not(.locked):hover .card-icon{transform:scale(1.18) translateY(-5px) rotateY(10deg);filter:drop-shadow(0 0 35px var(--card-color)) drop-shadow(0 8px 20px rgba(0,0,0,.5))}
+.card-rarity-strip{position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--card-color),transparent);opacity:.7}
+
+.card-body{padding:16px 18px 18px;position:relative;z-index:3}
+.card-rarity{font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--card-color);margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.card-rarity::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--card-color);box-shadow:0 0 6px var(--card-color);animation:dotBlink 2s ease infinite}
+@keyframes dotBlink{0%,100%{opacity:1}50%{opacity:.3}}
+.card-name{font-family:'Orbitron',sans-serif;font-size:15px;font-weight:700;color:#fff;letter-spacing:1px;text-transform:uppercase;line-height:1.1;margin-bottom:8px}
+.card-desc{font-size:12px;color:#556;line-height:1.6;margin-bottom:12px}
+
+.card-cost-big{display:flex;align-items:center;gap:8px;background:rgba(228,174,57,.08);border:1px solid rgba(228,174,57,.25);padding:7px 12px;border-radius:6px;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:var(--gold);letter-spacing:.5px;margin-bottom:12px;transition:all .2s}
+.case-card:not(.locked):hover .card-cost-big{background:rgba(228,174,57,.15);border-color:rgba(228,174,57,.5);box-shadow:0 0 12px rgba(228,174,57,.15)}
+.coin-icon{width:20px;height:20px;border-radius:50%;background:conic-gradient(from 0deg,#f0c040,#c8860a,#f0c040);display:flex;align-items:center;justify-content:center;font-size:10px;color:#1a0a00;font-weight:900;flex-shrink:0}
+
+.mix-section-label{font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:3px 10px;border-radius:3px;white-space:nowrap;margin-bottom:8px;display:inline-block}
+.mix-easy-label{background:rgba(94,198,100,.1);color:#5ec664;border:1px solid rgba(94,198,100,.3)}
+.mix-med-label{background:rgba(255,165,0,.08);color:#ffa500;border:1px solid rgba(255,165,0,.25)}
+.mix-hard-label{background:rgba(235,75,75,.1);color:#eb4b4b;border:1px solid rgba(235,75,75,.3)}
+
+.card-mix-tags{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.card-mix-tag{font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:3px;border-left:2px solid}
+
+.card-footer{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid rgba(255,255,255,.04)}
+.card-pts{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;color:var(--card-color)}
+.card-pts span{font-size:10px;color:#334;font-weight:400;font-family:'DM Sans',sans-serif;margin-left:2px}
+.card-open-btn{display:flex;align-items:center;gap:5px;font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--card-color);background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);padding:5px 10px;border-radius:4px;transition:all .2s}
+.case-card:not(.locked):hover .card-open-btn{background:var(--card-color);color:#000;border-color:var(--card-color);box-shadow:0 4px 15px color-mix(in srgb,var(--card-color) 40%,transparent)}
+.card-open-btn::after{content:'▶';font-size:7px;margin-left:2px}
+
+.lock-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(0,0,0,.7);z-index:10;opacity:0;transition:opacity .2s;backdrop-filter:blur(2px)}
+.case-card.locked:hover .lock-overlay{opacity:1}
+.lock-icon{font-size:32px}
+.lock-text{font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;color:#fff;text-transform:uppercase;text-align:center;padding:0 16px}
+
+@keyframes fadeSlideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:300;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px)}
+.modal-overlay.hidden{display:none}
+.modal{background:#0e0e18;border:1px solid var(--border2);border-radius:14px;padding:30px;max-width:460px;width:100%;position:relative;box-shadow:0 40px 100px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.04)}
+.modal::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(136,71,255,.5),transparent)}
+.modal-title{font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.modal-desc{font-size:13px;color:#445;margin-bottom:20px;line-height:1.5}
+.modal-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.04);border:1px solid var(--border2);color:#445;width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.modal-close:hover{background:rgba(235,75,75,.15);border-color:rgba(235,75,75,.4);color:#eb4b4b}
+
+.history-list{max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:5px}
+.history-item{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:rgba(255,255,255,.02);border-radius:6px;border:1px solid rgba(255,255,255,.04)}
+.h-action{font-size:13px;color:#778}
+.h-date{font-size:11px;color:#334}
+.h-amount{font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700}
+.h-amount.pos{color:#5ec664}
+.h-amount.neg{color:#eb4b4b}
+.history-empty{text-align:center;color:#334;font-size:13px;padding:28px 0}
+
+.admin-form{display:flex;flex-direction:column;gap:10px}
+.admin-form input{background:#080810;border:1px solid var(--border2);color:#fff;border-radius:6px;padding:10px 14px;font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;outline:none;width:100%;transition:border-color .2s}
+.admin-form input:focus{border-color:rgba(136,71,255,.5);box-shadow:0 0 0 3px rgba(136,71,255,.1)}
+.admin-section-title{font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;color:#6040c0;text-transform:uppercase;margin-top:10px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid rgba(136,71,255,.15)}
+.admin-info-box{background:rgba(136,71,255,.06);border:1px solid rgba(136,71,255,.15);border-radius:6px;padding:10px 14px;font-size:12px;color:#7055aa;line-height:1.5;margin-bottom:8px}
+.btn-confirm{width:100%;padding:11px;background:rgba(136,71,255,.15);border:1px solid rgba(136,71,255,.4);color:#a070ff;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;border-radius:7px;cursor:pointer;transition:all .2s}
+.btn-confirm:hover{background:rgba(136,71,255,.25);box-shadow:0 0 20px rgba(136,71,255,.2)}
+.btn-danger{width:100%;padding:11px;background:rgba(235,75,75,.08);border:1px solid rgba(235,75,75,.3);color:#eb4b4b;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;border-radius:7px;cursor:pointer;transition:all .2s}
+.btn-danger:hover{background:rgba(235,75,75,.18)}
+.btn-gold{width:100%;padding:11px;background:rgba(228,174,57,.1);border:1px solid rgba(228,174,57,.3);color:var(--gold);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;border-radius:7px;cursor:pointer;transition:all .2s}
+.btn-gold:hover{background:rgba(228,174,57,.2)}
+.btn-twint{width:100%;padding:11px;background:rgba(90,200,255,.1);border:1px solid rgba(90,200,255,.3);color:#5ac8ff;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;border-radius:7px;cursor:pointer;transition:all .2s}
+.btn-twint:hover{background:rgba(90,200,255,.18)}
+.err-msg{font-size:12px;color:#eb4b4b;display:none;margin-top:2px;padding:6px 10px;background:rgba(235,75,75,.08);border-radius:4px}
+.ok-msg{font-size:12px;color:#5ec664;display:none;margin-top:2px;padding:6px 10px;background:rgba(94,198,100,.08);border-radius:4px}
+
+.site-footer{position:relative;z-index:10;border-top:1px solid var(--border);padding:24px 32px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#223}
+.footer-logo{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;color:#334;letter-spacing:2px;text-transform:uppercase}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<nav class="navbar">
+  <div class="nav-logo">🎮 ETML <span class="accent">CASES</span></div>
+  <div class="nav-right">
+    <div id="adminBadge" style="display:none" class="admin-badge">🔑 Mode Admin</div>
+    <button class="btn-admin" onclick="openAdminModal()">🔑 Admin</button>
+    <button class="btn-history" onclick="openHistory()">Historique</button>
+    <div style="font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;background:rgba(228,174,57,.08);border:1px solid rgba(228,174,57,.25);color:var(--gold);padding:7px 14px;border-radius:5px;letter-spacing:1px">🎓 ETML 2025</div>
+  </div>
+</nav>
+
+<div class="token-bar">
+  <div style="display:flex;align-items:center;gap:14px;flex:1;min-width:180px">
+    <div class="token-coin" id="tokenCoin">0</div>
+    <div>
+      <div class="token-count" id="tokenCount">0</div>
+      <div class="token-label">jetons disponibles</div>
+    </div>
+  </div>
+  <div class="token-actions">
+    <div id="tokenMsg" class="token-msg"></div>
+  </div>
+</div>
+
+<div class="limit-bar-wrap">
+  <div class="limit-bar">
+    <div class="limit-dots" id="limitDots"></div>
+    <div class="limit-label" id="limitLabel">0 / 5 ouvertures</div>
+  </div>
+  <div class="limit-hint">Maximum 5 ouvertures par groupe · L'admin peut réinitialiser</div>
+</div>
+
+<div class="hero">
+  <div class="hero-deco">
+    <div class="hero-deco-line"></div>
+    <div class="hero-deco-line"></div>
+  </div>
+  <div class="hero-eyebrow">Activité informatique · ETML 2025</div>
+  <div class="hero-title">
+    <span class="line1">QUESTION</span>
+    <span class="line2">CASES</span>
+  </div>
+  <p class="hero-sub">Ouvre une caisse avec tes jetons · Réponds à la question · Grimpe dans le classement</p>
+</div>
+
+<div class="stats-bar" style="position:relative;z-index:10;margin-bottom:20px">
+  <div class="stat-item"><div class="stat-num" id="statJetons">0</div><div class="stat-lbl">Jetons</div></div>
+  <div class="stat-item"><div class="stat-num">100+</div><div class="stat-lbl">Questions</div></div>
+  <div class="stat-item"><div class="stat-num">25pts</div><div class="stat-lbl">Max / question</div></div>
+  <div class="stat-item"><div class="stat-num">5</div><div class="stat-lbl">Max ouvertures</div></div>
+</div>
+
+<div class="section" style="padding-top:0">
+  <div class="section-header" style="animation-delay:.8s">
+    <div class="section-title">Caisses compilations</div>
+    <div class="section-line"></div>
+    <div class="section-count">3 disponibles</div>
+  </div>
+  <div class="cases-grid" id="mixGrid" style="margin-bottom:52px"></div>
+
+  <div class="section-header" style="animation-delay:1s">
+    <div class="section-title">Caisses individuelles</div>
+    <div class="section-line"></div>
+    <div class="section-count">Bientôt disponibles</div>
+  </div>
+  <div class="cases-grid" id="casesGrid"></div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-logo">ETML Cases</div>
+  <div>Projet pédagogique · Questions informatique</div>
+  <div>CS:GO-inspired · 2025</div>
+</footer>
+
+<div class="modal-overlay hidden" id="historyModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeHistory()">✕</button>
+    <div class="modal-title">Historique</div>
+    <div class="modal-desc">Toutes les transactions depuis le début.</div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="adminModal">
+  <div class="modal" style="max-width:480px">
+    <button class="modal-close" onclick="closeAdminModal()">✕</button>
+    <div class="modal-title">Panneau Admin</div>
+    <div class="modal-desc">Accès réservé au professeur.</div>
+
+    <div class="admin-section-title">Ajouter des jetons</div>
+    <div class="admin-form">
+      <input type="number" id="adminAddAmount" placeholder="Nombre de jetons à ajouter" min="1" max="9999"/>
+      <input type="password" id="adminAddPwd" placeholder="Mot de passe admin"/>
+      <button class="btn-confirm" onclick="adminAddTokens()">✅ Valider l'ajout</button>
+      <div id="adminAddErr" class="err-msg"></div>
+      <div id="adminAddOk" class="ok-msg"></div>
+    </div>
+
+    <div style="height:12px"></div>
+    <div class="admin-section-title">Retirer des jetons</div>
+    <div class="admin-form">
+      <input type="number" id="adminWithdrawAmount" placeholder="Nombre à retirer (0 = tout)"/>
+      <input type="password" id="adminWithdrawPwd" placeholder="Mot de passe admin"/>
+      <button class="btn-twint" onclick="adminWithdraw('twint')">Retirer via Twint</button>
+      <button class="btn-gold" onclick="adminWithdraw('card')">Retirer via carte bancaire</button>
+      <div id="adminWithdrawErr" class="err-msg"></div>
+      <div id="adminWithdrawOk" class="ok-msg"></div>
+    </div>
+
+    <div style="height:12px"></div>
+    <div class="admin-section-title">Réinitialisation · Nouveau groupe</div>
+    <div class="admin-info-box">⚠️ Remet à zéro les jetons, l'historique et le compteur d'ouvertures.</div>
+    <div class="admin-form">
+      <input type="password" id="adminResetPwd" placeholder="Mot de passe admin"/>
+      <button class="btn-danger" onclick="adminReset()">🔄 Tout réinitialiser</button>
+      <div id="adminResetErr" class="err-msg"></div>
+      <div id="adminResetOk" class="ok-msg"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const cv=document.getElementById('bgCanvas');
+  const ctx=cv.getContext('2d');
+  let W,H,particles=[];
+  function resize(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight}
+  resize();window.addEventListener('resize',resize);
+  class Particle{
+    constructor(){this.reset(true)}
+    reset(init){
+      this.x=Math.random()*W;
+      this.y=init?Math.random()*H:H+10;
+      this.size=Math.random()*1.5+.3;
+      this.vy=-(Math.random()*.4+.1);
+      this.vx=(Math.random()-.5)*.2;
+      this.life=1;this.decay=Math.random()*.003+.001;
+      this.hue=Math.random()<.6?42:Math.random()<.5?220:280;
+      this.alpha=Math.random()*.5+.1;
+    }
+    update(){this.x+=this.vx;this.y+=this.vy;this.life-=this.decay;if(this.life<=0||this.y<-10)this.reset()}
+    draw(){ctx.save();ctx.globalAlpha=this.life*this.alpha;ctx.fillStyle=`hsl(${this.hue},80%,70%)`;ctx.beginPath();ctx.arc(this.x,this.y,this.size,0,Math.PI*2);ctx.fill();ctx.restore()}
+  }
+  for(let i=0;i<120;i++)particles.push(new Particle());
+  function drawGrid(){
+    ctx.strokeStyle='rgba(228,174,57,.03)';ctx.lineWidth=1;
+    for(let x=0;x<W;x+=80){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+    for(let y=0;y<H;y+=80){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+  }
+  let t=0;
+  function drawOrbs(){
+    t+=.003;
+    const orbs=[
+      {x:W*.2+Math.sin(t)*80,y:H*.3+Math.cos(t*.7)*60,r:200,c:'rgba(228,174,57,.04)'},
+      {x:W*.8+Math.sin(t*.8)*100,y:H*.6+Math.cos(t)*80,r:250,c:'rgba(75,105,255,.04)'},
+      {x:W*.5+Math.sin(t*.5)*60,y:H*.8+Math.cos(t*.9)*40,r:180,c:'rgba(136,71,255,.03)'},
+    ];
+    orbs.forEach(o=>{
+      const g=ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r);
+      g.addColorStop(0,o.c);g.addColorStop(1,'transparent');
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,Math.PI*2);ctx.fill();
+    });
+  }
+  function loop(){
+    ctx.clearRect(0,0,W,H);
+    drawGrid();drawOrbs();
+    particles.forEach(p=>{p.update();p.draw()});
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+const STORAGE_KEY='etml_tokens_v1';
+const HISTORY_KEY='etml_history_v1';
+const OPENS_KEY='etml_opens_v1';
+const MAX_OPENS=10;
+const ADMIN_PASSWORD='ETML2000';
+
+function getTokens(){return parseInt(localStorage.getItem(STORAGE_KEY)||'0')}
+function setTokens(n){localStorage.setItem(STORAGE_KEY,Math.max(0,n));updateUI()}
+function getHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]')}catch{return[]}}
+function pushHistory(action,amount){
+  const h=getHistory();
+  h.unshift({action,amount,date:new Date().toLocaleString('fr-CH')});
+  localStorage.setItem(HISTORY_KEY,JSON.stringify(h.slice(0,200)));
+}
+function getOpens(){return parseInt(localStorage.getItem(OPENS_KEY)||'0')}
+function setOpens(n){localStorage.setItem(OPENS_KEY,Math.max(0,n));updateUI()}
+function canOpen(){return getOpens()<MAX_OPENS}
+
+function updateUI(){
+  const t=getTokens();
+  const el=document.getElementById('tokenCount');
+  const coin=document.getElementById('tokenCoin');
+  const prev=parseInt(el.textContent)||0;
+  if(prev!==t){
+    let start=prev,end=t,dur=400,startTime=null;
+    function anim(ts){
+      if(!startTime)startTime=ts;
+      const p=Math.min((ts-startTime)/dur,1);
+      const ease=1-Math.pow(1-p,3);
+      const val=Math.round(start+(end-start)*ease);
+      el.textContent=val;coin.textContent=val;
+      document.getElementById('statJetons').textContent=val;
+      if(p<1)requestAnimationFrame(anim);
+    }
+    requestAnimationFrame(anim);
+  } else {
+    el.textContent=t;coin.textContent=t;
+    document.getElementById('statJetons').textContent=t;
+  }
+  updateLimitBar();
+  renderCards();
+}
+
+function updateLimitBar(){
+  const used=getOpens();
+  let html='';
+  for(let i=0;i<MAX_OPENS;i++)html+='<div class="dot '+(i<used?'used':'avail')+'"></div>';
+  document.getElementById('limitDots').innerHTML=html;
+  const lbl=document.getElementById('limitLabel');
+  lbl.textContent=used+' / '+MAX_OPENS+' ouvertures utilisées';
+  lbl.style.color=used>=MAX_OPENS?'#eb4b4b':'#5e98d9';
+}
+
+function showMsg(txt,color='#5ec664'){
+  const el=document.getElementById('tokenMsg');
+  el.textContent=txt;el.style.color=color;el.style.display='block';
+  clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',2500);
+}
+
+function checkPwd(inputId,errId){
+  const pwd=document.getElementById(inputId).value;
+  if(pwd!==ADMIN_PASSWORD){
+    const err=document.getElementById(errId);
+    err.textContent='Mot de passe incorrect.';err.style.display='block';return false;
+  }
+  return true;
+}
+function clearMsgs(...ids){ids.forEach(id=>{const el=document.getElementById(id);if(el){el.style.display='none';el.textContent=''}})}
+
+function adminAddTokens(){
+  clearMsgs('adminAddErr','adminAddOk');
+  if(!checkPwd('adminAddPwd','adminAddErr'))return;
+  const v=parseInt(document.getElementById('adminAddAmount').value);
+  if(!v||v<1){document.getElementById('adminAddErr').textContent='Entrez un nombre valide.';document.getElementById('adminAddErr').style.display='block';return}
+  setTokens(getTokens()+v);
+  pushHistory('🔑 Admin — Ajout','+'+v);
+  document.getElementById('adminAddOk').textContent='+'+v+' jetons ajoutés !';document.getElementById('adminAddOk').style.display='block';
+  document.getElementById('adminAddAmount').value='';document.getElementById('adminAddPwd').value='';
+  document.getElementById('adminBadge').style.display='inline-flex';
+  showMsg('+'+v+' jetons ajoutés !');
+}
+
+function adminWithdraw(method){
+  clearMsgs('adminWithdrawErr','adminWithdrawOk');
+  if(!checkPwd('adminWithdrawPwd','adminWithdrawErr'))return;
+  const v=parseInt(document.getElementById('adminWithdrawAmount').value)||0;
+  const cur=getTokens();
+
+  if(v===0){
+    setTokens(0);
+    pushHistory('🔑 Admin — Retrait '+(method==='twint'?'Twint':'carte bancaire'),'-'+cur);
+    document.getElementById('adminWithdrawOk').textContent='Tous les jetons retirés via '+(method==='twint'?'Twint':'carte bancaire')+'.';
+    document.getElementById('adminWithdrawOk').style.display='block';
+  } else {
+    if(v>cur){
+      document.getElementById('adminWithdrawErr').textContent='Solde insuffisant ('+cur+' jetons).';
+      document.getElementById('adminWithdrawErr').style.display='block';
+      return;
+    }
+    setTokens(cur-v);
+    pushHistory('🔑 Admin — Retrait '+(method==='twint'?'Twint':'carte bancaire'),'-'+v);
+    document.getElementById('adminWithdrawOk').textContent=v+' jetons retirés via '+(method==='twint'?'Twint':'carte bancaire')+'.';
+    document.getElementById('adminWithdrawOk').style.display='block';
+  }
+  document.getElementById('adminWithdrawAmount').value='';
+  document.getElementById('adminWithdrawPwd').value='';
+}
+
+function adminReset(){
+  clearMsgs('adminResetErr','adminResetOk');
+  if(!checkPwd('adminResetPwd','adminResetErr'))return;
+  localStorage.setItem(STORAGE_KEY,'0');
+  localStorage.setItem(HISTORY_KEY,'[]');
+  localStorage.setItem(OPENS_KEY,'0');
+  ['etml_score_v1','etml_streak_v1','etml_opened_v1'].forEach(k=>localStorage.removeItem(k));
+  updateUI();
+  document.getElementById('adminBadge').style.display='none';
+  document.getElementById('adminResetOk').textContent='Reset complet ! Prêt pour le prochain groupe.';
+  document.getElementById('adminResetOk').style.display='block';
+  document.getElementById('adminResetPwd').value='';
+  showMsg('✅ Nouveau groupe prêt !');
+}
+
+function openAdminModal(){
+  clearMsgs('adminAddErr','adminAddOk','adminWithdrawErr','adminWithdrawOk','adminResetErr','adminResetOk');
+  document.getElementById('adminModal').classList.remove('hidden');
+}
+function closeAdminModal(){document.getElementById('adminModal').classList.add('hidden')}
+function openHistory(){
+  document.getElementById('historyModal').classList.remove('hidden');
+  const h=getHistory();
+  const list=document.getElementById('historyList');
+  if(!h.length){list.innerHTML='<div class="history-empty">Aucune transaction pour le moment.</div>';return}
+  list.innerHTML=h.map(e=>`<div class="history-item"><div><div class="h-action">${e.action}</div><div class="h-date">${e.date}</div></div><div class="h-amount ${e.amount.startsWith('+')?'pos':'neg'}">${e.amount}</div></div>`).join('');
+}
+function closeHistory(){document.getElementById('historyModal').classList.add('hidden')}
+['historyModal','adminModal'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',e=>{if(e.target.id===id)document.getElementById(id).classList.add('hidden')})
+});
+
+const MIX_CASES=[
+  {id:'mix_easy',name:'Facile',file:'etml_case_facile.html',labelText:'⚡ FACILE',labelClass:'mix-easy-label',
+   desc:'Questions Facile, Novice et Moyen mélangées. Le point de départ idéal pour réviser les bases.',
+   pts:'1-3',color:'#5ec664',glow:'rgba(94,198,100,.18)',img:'https://cdn-icons-png.flaticon.com/128/8616/8616935.png',
+   tags:[{label:'Facile',color:'#b0c3d9'},{label:'Novice',color:'#5e98d9'},{label:'Moyen',color:'#4b69ff'}],cost:1},
+  {id:'mix_medium',name:'Intermédiaire',file:'etml_case_medium.html',labelText:'🔥 MOYEN',labelClass:'mix-med-label',
+   desc:'Moyen, Difficile et Très Difficile. Pour ceux qui maîtrisent les bases et veulent progresser.',
+   pts:'3-7',color:'#ffa500',glow:'rgba(255,165,0,.18)',img:'https://cdn-icons-png.flaticon.com/128/9092/9092380.png',
+   tags:[{label:'Moyen',color:'#4b69ff'},{label:'Difficile',color:'#8847ff'},{label:'Très difficile',color:'#d32ce6'}],cost:2},
+  {id:'mix_hard',name:'Expert',file:'etml_case_hard.html',labelText:'💀 DIFFICILE',labelClass:'mix-hard-label',
+   desc:'Très Difficile, Maître et Impossible. Seulement pour les meilleurs. Bonne chance.',
+   pts:'4-25',color:'#eb4b4b',glow:'rgba(235,75,75,.18)',img:'https://cdn-icons-png.flaticon.com/128/9092/9092382.png',
+   tags:[{label:'Très difficile',color:'#d32ce6'},{label:'Maître',color:'#eb4b4b'},{label:'★ Impossible',color:'#e4ae39'}],cost:3},
+];
+const CASES=[];
+
+function spendAndOpen(cost,name,file){
+  if(!canOpen()){showMsg('Limite de '+MAX_OPENS+' ouvertures atteinte !','#eb4b4b');return}
+  if(getTokens()<cost){showMsg('Pas assez de jetons ! (besoin: '+cost+')','#eb4b4b');return}
+  setTokens(getTokens()-cost);
+  setOpens(getOpens()+1);
+  pushHistory('📦 Ouverture — '+name,'-'+cost);
+  window.location.href=file;
+}
+
+function renderCards(){
+  const tokens=getTokens();
+  const mixGrid=document.getElementById('mixGrid');
+  mixGrid.innerHTML='';
+  MIX_CASES.forEach((c,i)=>{
+    const ok=tokens>=c.cost&&canOpen();
+    const a=document.createElement('a');
+    a.href='#';
+    a.onclick=e=>{e.preventDefault();if(ok)spendAndOpen(c.cost,c.name,c.file);else if(!canOpen())showMsg('Limite atteinte !','#eb4b4b');};
+    a.className='case-card'+(ok?'':' locked');
+    a.style.cssText='--card-color:'+c.color+';--card-glow:'+c.glow+';animation-delay:'+(0.1+i*0.12)+'s';
+    const tagsHtml=c.tags.map(t=>`<span class="card-mix-tag" style="border-color:${t.color};color:${t.color};background:${t.color}18">${t.label}</span>`).join('');
+    const lockReason=!canOpen()?'Limite 5 ouvertures atteinte':c.cost+' jeton'+(c.cost>1?'s':'')+' requis';
+    a.innerHTML=`
+      <div class="card-corner"></div>
+      <div class="lock-overlay"><div class="lock-icon">🔒</div><div class="lock-text">${lockReason}</div></div>
+      <div class="card-art">
+        <div class="card-art-bg"></div>
+        <div class="card-art-grid"></div>
+        <img class="card-icon" src="${c.img}" alt="${c.name}">
+        <div class="card-rarity-strip"></div>
+      </div>
+      <div class="card-body">
+        <span class="mix-section-label ${c.labelClass}">${c.labelText}</span>
+        <div class="card-cost-big"><div class="coin-icon">🪙</div><span>Coût : ${c.cost} jeton${c.cost>1?'s':''} par ouverture</span></div>
+        <div class="card-name">${c.name}</div>
+        <div class="card-desc">${c.desc}</div>
+        <div class="card-mix-tags">${tagsHtml}</div>
+        <div class="card-footer">
+          <div class="card-pts">${c.pts}<span>pts / bonne réponse</span></div>
+          <div class="card-open-btn">${ok?'Ouvrir':'🔒 Bloqué'}</div>
+        </div>
+      </div>`;
+    mixGrid.appendChild(a);
+  });
+
+  const casesGrid=document.getElementById('casesGrid');
+  casesGrid.innerHTML='';
+  CASES.forEach((c,i)=>{
+    const a=document.createElement('a');
+    a.href='#';a.onclick=e=>e.preventDefault();
+    a.className='case-card locked';
+    a.style.cssText='--card-color:'+c.color+';--card-glow:'+c.glow+';animation-delay:'+(0.8+i*0.08)+'s';
+    a.innerHTML=`
+      <div class="card-corner"></div>
+      <div class="lock-overlay"><div class="lock-icon">🔒</div><div class="lock-text">Non disponible</div></div>
+      <div class="card-art">
+        <div class="card-art-bg"></div>
+        <div class="card-art-grid"></div>
+        <img class="card-icon" src="${c.img}" alt="${c.name}">
+        <div class="card-rarity-strip"></div>
+      </div>
+      <div class="card-body">
+        <div class="card-rarity">${c.label}</div>
+        <div class="card-name">${c.name}</div>
+        <div class="card-desc">${c.desc}</div>
+        <div class="card-footer">
+          <div class="card-pts">${c.pts}<span>pts / bonne réponse</span></div>
+          <div class="card-open-btn" style="color:#2a2a40;border-color:rgba(255,255,255,.04)">🔒 Bientôt</div>
+        </div>
+      </div>`;
+    casesGrid.appendChild(a);
+  });
+}
+
+window.addEventListener('focus',updateUI);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateUI()});
+updateUI();
+</script>
+</body>
+</html>

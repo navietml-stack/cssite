@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ETML Case — Intermédiaire</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#1a1a1f;--bg2:#0f0e14;--panel:#1e1e26;--panel2:#26263a;--border:#2e2e40;
+  --milspec:#4b69ff;--restricted:#8847ff;--classified:#d32ce6;--gold:#e4ae39;
+}
+html,body{min-height:100%;background:var(--bg2);color:#c8d0d9;font-family:'DM Sans',sans-serif;font-size:15px;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,165,0,.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,165,0,.015) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0}
+
+.navbar{background:rgba(10,10,14,.95);border-bottom:2px solid rgba(255,165,0,.4);padding:0 32px;height:64px;position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.nav-brand{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;letter-spacing:2px;color:#fff;text-transform:uppercase}
+.nav-brand span{color:#ffa500}
+.nav-stats{display:flex;gap:24px}
+.hstat{text-align:center}
+.hstat-v{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:#fff;line-height:1}
+.hstat-l{font-size:10px;color:#556;text-transform:uppercase;letter-spacing:1px}
+.nav-right{display:flex;align-items:center;gap:12px}
+.back-btn{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#889;background:rgba(255,255,255,.04);border:1px solid var(--border);padding:8px 14px;border-radius:6px;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.back-btn:hover{border-color:#556;color:#aab}
+.token-display{display:flex;align-items:center;gap:8px;background:rgba(228,174,57,.08);border:1px solid rgba(228,174,57,.2);padding:6px 14px;border-radius:20px}
+.token-coin-sm{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#f0c040,#c8860a);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;font-family:'Rajdhani',sans-serif;flex-shrink:0}
+.token-val{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:var(--gold)}
+
+.token-gain-popup{position:fixed;top:80px;right:32px;background:linear-gradient(135deg,rgba(255,165,0,.2),rgba(255,165,0,.05));border:1px solid rgba(255,165,0,.5);border-radius:8px;padding:12px 20px;font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:#ffbe42;z-index:500;display:none;animation:popupIn .4s cubic-bezier(.34,.1,.68,.55)}
+.cost-popup{position:fixed;top:80px;left:32px;background:linear-gradient(135deg,rgba(235,75,75,.2),rgba(235,75,75,.05));border:1px solid rgba(235,75,75,.4);border-radius:8px;padding:12px 20px;font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:#f07070;z-index:500;display:none;animation:popupIn .4s cubic-bezier(.34,.1,.68,.55)}
+@keyframes popupIn{0%{opacity:0;transform:scale(.7) translateY(-10px)}70%{transform:scale(1.05)}100%{opacity:1;transform:scale(1) translateY(0)}}
+
+.opens-bar{background:rgba(136,71,255,.08);border:1px solid rgba(136,71,255,.2);border-radius:8px;padding:8px 16px;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.opens-dots{display:flex;gap:4px}
+.odot{width:12px;height:12px;border-radius:50%}
+.odot.used{background:#eb4b4b}
+.odot.avail{background:#ffa500}
+.opens-label{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;color:#a070ff}
+
+.main{max-width:900px;margin:0 auto;padding:32px 20px 80px;position:relative;z-index:1}
+
+.case-header{text-align:center;margin-bottom:28px}
+.case-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#ffa500;background:rgba(255,165,0,.08);border:1px solid rgba(255,165,0,.2);padding:5px 16px;border-radius:20px;margin-bottom:14px}
+.case-title{font-family:'Rajdhani',sans-serif;font-size:clamp(32px,6vw,54px);font-weight:700;line-height:.95;letter-spacing:-1px;text-transform:uppercase;color:#fff;margin-bottom:6px}
+.case-title .accent{color:#ffa500}
+.case-sub{font-size:13px;color:#556;max-width:420px;margin:10px auto 0;line-height:1.6}
+.cost-banner{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(228,174,57,.15),rgba(228,174,57,.05));border:2px solid rgba(228,174,57,.4);padding:10px 22px;border-radius:30px;margin:14px auto 0;font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;color:var(--gold);letter-spacing:1px}
+.cost-coin{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#f0c040,#c8860a);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;flex-shrink:0}
+
+.legend{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.leg{font-size:11px;font-weight:600;padding:4px 14px;border-radius:2px;text-transform:uppercase;letter-spacing:.5px;border-left:3px solid}
+.leg-milspec{background:rgba(75,105,255,.1);border-color:var(--milspec);color:var(--milspec)}
+.leg-restricted{background:rgba(136,71,255,.1);border-color:var(--restricted);color:var(--restricted)}
+.leg-classified{background:rgba(211,44,230,.1);border-color:var(--classified);color:var(--classified)}
+
+.prob-bar{display:flex;height:6px;border-radius:3px;overflow:hidden;margin:0 auto 8px;max-width:400px;gap:2px}
+.prob-seg{border-radius:2px}
+.prob-labels{display:flex;justify-content:center;gap:16px;font-size:11px;color:#667;margin-bottom:24px}
+.prob-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+
+.roulette-wrap{position:relative;background:#0d0d14;border:1px solid var(--border);border-radius:4px;height:220px;overflow:hidden;margin-bottom:0;display:flex;align-items:center}
+.roulette-wrap::before{content:'';position:absolute;left:50%;transform:translateX(-50%);top:0;bottom:0;width:72px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.05) 35%,rgba(255,255,255,.1) 50%,rgba(255,255,255,.05) 65%,transparent);z-index:9;pointer-events:none}
+.centerline{position:absolute;left:50%;transform:translateX(-50%);top:0;bottom:0;width:3px;background:linear-gradient(180deg,#ffa500,rgba(255,165,0,.3));z-index:10;pointer-events:none;box-shadow:0 0 20px rgba(255,165,0,.6)}
+.roulette-wrap::after{content:'';position:absolute;left:50%;transform:translateX(-50%);top:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:13px solid #ffa500;z-index:11;pointer-events:none}
+.marker-bot{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:13px solid #ffa500;z-index:11;pointer-events:none}
+.fade-l{position:absolute;left:0;top:0;bottom:0;width:130px;background:linear-gradient(90deg,#0d0d14,rgba(13,13,20,.5) 60%,transparent);z-index:9;pointer-events:none}
+.fade-r{position:absolute;right:0;top:0;bottom:0;width:130px;background:linear-gradient(-90deg,#0d0d14,rgba(13,13,20,.5) 60%,transparent);z-index:9;pointer-events:none}
+.reel{display:flex;align-items:center;height:100%;gap:10px;padding:0 4px;will-change:transform}
+
+.rcard{flex-shrink:0;width:150px;height:140px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-bottom:4px solid;padding:10px;position:relative;overflow:hidden;transform:scale(.85);filter:brightness(.6)}
+.rcard::before{content:'';position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.rcard-inner{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.rcard-img{width:58px;height:58px;object-fit:contain;border-radius:8px}
+.rcard .rlabel{font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;opacity:.7;text-align:center}
+.rcard.centered{transform:scale(1.18);filter:brightness(1.15);z-index:5}
+.rc-milspec{background:#131830;border-color:var(--milspec);color:var(--milspec)}
+.rc-restricted{background:#1a1030;border-color:var(--restricted);color:var(--restricted)}
+.rc-classified{background:#200a28;border-color:var(--classified);color:var(--classified)}
+.rcard.winner{animation:winnerPulse 1s cubic-bezier(.34,.1,.68,.55) forwards,winnerGlow 1.4s ease-out forwards;animation-delay:.1s,.1s;z-index:20}
+@keyframes winnerGlow{0%{box-shadow:none}15%{box-shadow:0 0 30px 10px currentColor,inset 0 0 20px rgba(255,255,255,.15)}50%{box-shadow:0 0 50px 20px currentColor,0 0 100px 30px currentColor}100%{box-shadow:0 0 20px 8px currentColor}}
+@keyframes winnerPulse{0%{transform:scale(1);filter:brightness(1)}20%{transform:scale(1.2);filter:brightness(1.4)}50%{transform:scale(1.1);filter:brightness(1.2)}100%{transform:scale(1);filter:brightness(1)}}
+
+.btn-area{background:#12121a;border:1px solid var(--border);border-top:none;border-radius:0 0 4px 4px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px}
+.open-btn{flex:1;max-width:320px;padding:14px 24px;background:linear-gradient(135deg,#ffa500,#c97800);color:#120800;font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;letter-spacing:2px;text-transform:uppercase;border:none;border-radius:6px;cursor:pointer;transition:all .25s;box-shadow:0 6px 20px rgba(255,165,0,.25)}
+.open-btn:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-2px);box-shadow:0 10px 28px rgba(255,165,0,.4)}
+.open-btn:active:not(:disabled){transform:scale(.97)}
+.open-btn:disabled{opacity:.4;cursor:not-allowed}
+.spin-info{font-size:12px;color:#445;text-align:right;line-height:1.6;flex:1}
+.spin-info strong{color:#667;font-weight:500}
+.cost-reminder{display:flex;align-items:center;gap:6px;background:rgba(228,174,57,.1);border:1px solid rgba(228,174,57,.25);padding:6px 12px;border-radius:6px;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;color:var(--gold);white-space:nowrap}
+
+.result-panel{background:linear-gradient(135deg,var(--panel),#1e1530);border:2px solid var(--border);border-radius:8px;padding:24px;margin-bottom:20px;display:none}
+.result-panel.show{display:block;animation:popIn .5s cubic-bezier(.34,.1,.68,.55) forwards}
+@keyframes popIn{0%{opacity:0;transform:scale(.7) translateY(16px)}60%{transform:scale(1.03)}100%{opacity:1;transform:scale(1)}}
+
+.result-top{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.rbadge{font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;padding:5px 12px 5px 9px;border-left:4px solid;text-transform:uppercase;letter-spacing:1px;background:rgba(0,0,0,.35);border-radius:4px}
+.rb-milspec{border-color:var(--milspec);color:var(--milspec)}
+.rb-restricted{border-color:var(--restricted);color:var(--restricted)}
+.rb-classified{border-color:var(--classified);color:var(--classified)}
+.rcat{font-size:11px;padding:4px 11px;background:rgba(38,38,58,.8);border:1px solid var(--border);border-radius:4px;color:#889;text-transform:uppercase;letter-spacing:.5px}
+.rpts{margin-left:auto;font-size:13px;font-weight:600;color:#ddd;background:rgba(255,165,0,.12);padding:4px 12px;border-radius:4px}
+
+.question{font-size:19px;font-weight:600;line-height:1.6;margin-bottom:20px;color:#fff;animation:slideInL .4s cubic-bezier(.34,.1,.68,.55)}
+@keyframes slideInL{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}}
+.choices{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.cbtn{text-align:left;background:linear-gradient(135deg,var(--panel2),rgba(38,38,58,.8));border:2px solid var(--border);color:#aab;font-family:'DM Sans',sans-serif;font-size:14px;padding:12px 16px;border-radius:6px;cursor:pointer;transition:all .22s;display:flex;align-items:center;gap:10px}
+.cbtn::before{content:attr(data-letter);font-family:'Rajdhani',sans-serif;font-weight:700;font-size:13px;color:#667;min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:rgba(102,119,153,.25);border-radius:4px;transition:all .2s;flex-shrink:0}
+.cbtn:hover:not(:disabled){border-color:#778;transform:translateX(6px)}
+.cbtn.correct{border-color:#5de881!important;background:rgba(11,34,24,.9)!important;color:#5de881!important;animation:popCorrect .35s cubic-bezier(.34,.1,.68,.55)}
+.cbtn.correct::before{color:#5de881!important}
+.cbtn.wrong{border-color:#f07070!important;background:rgba(34,8,8,.9)!important;color:#f07070!important;animation:shake .35s}
+.cbtn.wrong::before{color:#f07070!important}
+.cbtn.reveal{border-color:#5de881!important;background:rgba(11,34,24,.4)!important;color:#5de881!important;opacity:.5}
+.cbtn.reveal::before{color:#5de881!important}
+@keyframes popCorrect{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.feedback{display:none;border-top:2px solid var(--border);padding-top:16px;font-size:13px;line-height:1.6;color:#889;align-items:flex-start;gap:12px;animation:fadeUp .4s ease .25s both}
+.feedback.show{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.sgain{font-family:'Rajdhani',sans-serif;font-size:30px;font-weight:700;flex-shrink:0;line-height:1;margin-top:-2px;animation:popScale .35s cubic-bezier(.34,.1,.68,.55) .3s both}
+.sgain.pos{color:#ffbe42}.sgain.zero{color:#888}
+@keyframes popScale{0%{transform:scale(.5) rotateZ(-8deg)}60%{transform:scale(1.12) rotateZ(4deg)}100%{transform:scale(1) rotateZ(0)}}
+
+.no-tokens-msg{display:none;background:rgba(235,75,75,.1);border:1px solid rgba(235,75,75,.3);border-radius:8px;padding:14px 18px;margin-bottom:16px;text-align:center;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:#eb4b4b;letter-spacing:.5px}
+.no-tokens-msg a{color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(228,174,57,.4)}
+.no-tokens-msg a:hover{border-bottom-color:var(--gold)}
+
+.history{display:none;margin-top:4px}
+.history.show{display:block}
+.htitle{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;color:#556;text-transform:uppercase;margin-bottom:10px}
+.hlist{display:flex;flex-direction:column;gap:5px}
+.hitem{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.2);border:1px solid var(--border);border-left:4px solid;border-radius:4px;padding:8px 12px;font-size:12px;color:#889;transition:all .15s}
+.hitem:hover{transform:translateX(3px)}
+.hq{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#aab}
+.hpts{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;flex-shrink:0}
+.hpts.pos{color:#ffbe42}.hpts.zero{color:#888}
+.hrar{font-size:10px;color:#667;flex-shrink:0;text-transform:uppercase;letter-spacing:.5px}
+
+canvas#confettiCanvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999}
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+<div class="token-gain-popup" id="tokenPopup"></div>
+<div class="cost-popup" id="costPopup"></div>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-brand" style="text-decoration:none;cursor:pointer">🎮 ETML <span>CASES</span></a>
+  <div class="nav-stats">
+    <div class="hstat"><div class="hstat-v" id="s-score">0</div><div class="hstat-l">Score</div></div>
+    <div class="hstat"><div class="hstat-v" id="s-opened">0</div><div class="hstat-l">Caisses</div></div>
+    <div class="hstat"><div class="hstat-v" id="s-streak">0</div><div class="hstat-l">Série 🔥</div></div>
+  </div>
+  <div class="nav-right">
+    <a href="index.html" class="back-btn">◀ Accueil</a>
+    <div class="token-display">
+      <div class="token-coin-sm" id="tCoin">0</div>
+      <div class="token-val" id="tVal">0</div>
+      <div style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:1px;margin-left:2px">jetons</div>
+    </div>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="case-header">
+    <div class="case-eyebrow">🔥 Caisse Compilation</div>
+    <div class="case-title">Caisse <span class="accent">Intermédiaire</span></div>
+    <p class="case-sub">Moyen · Difficile · Très Difficile — Pour ceux qui maîtrisent les bases !</p>
+    <div style="display:flex;justify-content:center;margin-top:14px">
+      <div class="cost-banner">
+        <div class="cost-coin">🪙</div>
+        <span>2 jetons par ouverture de caisse</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="opens-bar" id="opensBar">
+    <div class="opens-dots" id="opensDots"></div>
+    <div class="opens-label" id="opensLabel"></div>
+  </div>
+
+  <div class="legend">
+    <div class="leg leg-milspec">Moyen <span style="opacity:.5">3pts · 40%</span></div>
+    <div class="leg leg-restricted">Difficile <span style="opacity:.5">4pts · 35%</span></div>
+    <div class="leg leg-classified">Très difficile <span style="opacity:.5">7pts · 25%</span></div>
+  </div>
+
+  <div class="prob-bar">
+    <div class="prob-seg" style="flex:40;background:#4b69ff;opacity:.7"></div>
+    <div class="prob-seg" style="flex:35;background:#8847ff;opacity:.7"></div>
+    <div class="prob-seg" style="flex:25;background:#d32ce6;opacity:.7"></div>
+  </div>
+  <div class="prob-labels">
+    <span><span class="prob-dot" style="background:#4b69ff"></span>Moyen 40%</span>
+    <span><span class="prob-dot" style="background:#8847ff"></span>Difficile 35%</span>
+    <span><span class="prob-dot" style="background:#d32ce6"></span>Très difficile 25%</span>
+  </div>
+
+  <div class="no-tokens-msg" id="noTokensMsg">
+    🔒 <span id="noTokensTxt">Pas assez de jetons !</span> Retourne à l'<a href="index.html">accueil</a>.
+  </div>
+
+  <div class="roulette-wrap" id="rouletteWrap">
+    <div class="centerline"></div>
+    <div class="reel" id="reel"></div>
+    <div class="marker-bot"></div>
+    <div class="fade-l"></div>
+    <div class="fade-r"></div>
+  </div>
+
+  <div class="btn-area">
+    <button class="open-btn" id="openBtn">🔥 Ouvrir la caisse</button>
+    <div class="cost-reminder">🪙 Coût : 2 jetons</div>
+    <div class="spin-info">
+      <strong>Bonne réponse = jetons gagnés :</strong><br>
+      Moyen +3 🪙 · Difficile +4 🪙 · Très difficile +7 🪙
+    </div>
+  </div>
+
+  <div class="result-panel" id="resultPanel">
+    <div class="result-top">
+      <span class="rbadge" id="rbadge"></span>
+      <span class="rcat" id="rcat"></span>
+      <span class="rpts" id="rpts"></span>
+    </div>
+    <div class="question" id="questionTxt"></div>
+    <div class="choices" id="choicesDiv"></div>
+    <div class="feedback" id="feedbackDiv">
+      <span class="sgain" id="sgain"></span>
+      <span id="expl"></span>
+    </div>
+  </div>
+
+  <div class="history" id="historyEl">
+    <div class="htitle">Historique</div>
+    <div class="hlist" id="hlist"></div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY='etml_tokens_v1';
+const HISTORY_KEY='etml_history_v1';
+const OPENS_KEY='etml_opens_v1';
+const OPEN_COST=2;
+const MAX_OPENS=5;
+
+let spinning=false,answered=false,currentQ=null,firstSpin=true;
+
+function getTokens(){return parseInt(localStorage.getItem(STORAGE_KEY)||'0')}
+function setTokens(n){localStorage.setItem(STORAGE_KEY,Math.max(0,n));updateTokenUI()}
+function getOpens(){return parseInt(localStorage.getItem(OPENS_KEY)||'0')}
+function setOpens(n){localStorage.setItem(OPENS_KEY,Math.max(0,n));updateOpensUI()}
+function canOpenMore(){return getOpens()<MAX_OPENS}
+function pushHistory(action,amount){
+  const h=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');
+  h.unshift({action,amount,date:new Date().toLocaleString('fr-CH')});
+  localStorage.setItem(HISTORY_KEY,JSON.stringify(h.slice(0,200)));
+}
+
+function updateTokenUI(){
+  const t=getTokens();
+  document.getElementById('tCoin').textContent=t;
+  document.getElementById('tVal').textContent=t;
+  checkCanOpen();
+}
+
+function updateOpensUI(){
+  const used=getOpens();
+  const dots=document.getElementById('opensDots');
+  let html='';
+  for(let i=0;i<MAX_OPENS;i++){
+    html+='<div class="odot '+(i<used?'used':'avail')+'"></div>';
+  }
+  dots.innerHTML=html;
+  document.getElementById('opensLabel').textContent=used+' / '+MAX_OPENS+' ouvertures utilisées';
+  checkCanOpen();
+}
+
+function checkCanOpen(){
+  const btn=document.getElementById('openBtn');
+  const noTok=document.getElementById('noTokensMsg');
+  const noTxt=document.getElementById('noTokensTxt');
+  if(spinning)return;
+  if(firstSpin){btn.disabled=false;noTok.style.display='none';return;}
+  if(!canOpenMore()){
+    btn.disabled=true;
+    noTok.style.display='block';
+    noTxt.textContent='Limite de '+MAX_OPENS+' ouvertures atteinte ! L\'admin doit réinitialiser.';
+  } else if(getTokens()<OPEN_COST){
+    btn.disabled=true;
+    noTok.style.display='block';
+    noTxt.textContent='Pas assez de jetons ! (besoin : '+OPEN_COST+')';
+  } else {
+    btn.disabled=false;
+    noTok.style.display='none';
+  }
+}
+
+updateTokenUI();
+updateOpensUI();
+
+function showTokenPopup(gain){
+  const el=document.getElementById('tokenPopup');
+  el.textContent='+'+gain+' 🪙 jeton'+(gain>1?'s':'')+'  gagné'+(gain>1?'s':'')+'!';
+  el.style.display='block';
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>el.style.display='none',2200);
+}
+function showCostPopup(){
+  const el=document.getElementById('costPopup');
+  el.textContent='-'+OPEN_COST+' 🪙 jetons dépensés';
+  el.style.display='block';
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>el.style.display='none',1800);
+}
+
+let confettiP=[],animRun=false;
+function hexToRgb(h){const r=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(h);return r?{r:parseInt(r[1],16),g:parseInt(r[2],16),b:parseInt(r[3],16)}:null}
+function rgbToHex(r,g,b){return'#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+function genColors(c){const rgb=hexToRgb(c);if(!rgb)return[c];return[c,rgbToHex(Math.min(255,rgb.r+60),Math.min(255,rgb.g+60),Math.min(255,rgb.b+60)),rgbToHex(Math.max(0,rgb.r-40),Math.max(0,rgb.g-40),Math.max(0,rgb.b-40))]}
+function launchConfetti(rarity){
+  if(animRun)return;animRun=true;
+  const cols=genColors(R[rarity].color);
+  confettiP=[];
+  for(let i=0;i<200;i++)confettiP.push({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight-window.innerHeight,size:Math.random()*7+3,color:cols[Math.floor(Math.random()*cols.length)],vx:(Math.random()-.5)*7,vy:Math.random()*4+2,rot:Math.random()*360,rs:(Math.random()-.5)*8,life:1,decay:Math.random()*.012+.008});
+  drawConfetti();
+}
+function drawConfetti(){
+  const cv=document.getElementById('confettiCanvas'),ctx=cv.getContext('2d');
+  cv.width=window.innerWidth;cv.height=window.innerHeight;
+  ctx.clearRect(0,0,cv.width,cv.height);
+  confettiP=confettiP.filter(p=>p.life>0);
+  confettiP.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.1;p.rot+=p.rs;p.life-=p.decay;ctx.save();ctx.globalAlpha=p.life;ctx.fillStyle=p.color;ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size);ctx.restore()});
+  if(confettiP.length>0&&animRun)requestAnimationFrame(drawConfetti);else animRun=false;
+}
+
+const R={
+  milspec:{label:'Moyen',cls:'rc-milspec',badge:'rb-milspec',color:'#4b69ff',pts:3,w:40,img:'https://cdn-icons-png.flaticon.com/128/9092/9092380.png'},
+  restricted:{label:'Difficile',cls:'rc-restricted',badge:'rb-restricted',color:'#8847ff',pts:4,w:35,img:'https://cdn-icons-png.flaticon.com/128/9092/9092421.png'},
+  classified:{label:'Très difficile',cls:'rc-classified',badge:'rb-classified',color:'#d32ce6',pts:7,w:25,img:'https://cdn-icons-png.flaticon.com/128/6471/6471222.png'},
+};
+
+const QS=[
+  // ── MOYEN ──
+  {r:'milspec',cat:'Prog',q:'Comment écrire un commentaire en Python ?',c:['-- commentaire','/* commentaire */','// commentaire','# commentaire'],a:3,x:'En Python, le # crée un commentaire sur une ligne.'},
+  {r:'milspec',cat:'Prog',q:'Que vaut 1010 en binaire (base 10) ?',c:['8','10','12','6'],a:1,x:'1×8 + 0×4 + 1×2 + 0×1 = 10.'},
+  {r:'milspec',cat:'Prog',q:'Un type "boolean" peut valoir...',c:['des entiers','true ou false seulement','des décimaux','du texte'],a:1,x:'Boolean = valeur logique, true (vrai) ou false (faux) uniquement.'},
+  {r:'milspec',cat:'Systèmes',q:'Les permissions Linux rwx signifient...',c:['Read, Write, Execute','Rapid Write eXecute','Run, Write, Exit','Read, Work, Exit'],a:0,x:'rwx = droits de lecture (r), écriture (w), exécution (x).'},
+  {r:'milspec',cat:'Web',q:'HTML sert à...',c:['Structurer le contenu d\'une page web','Sauvegarder les données','Exécuter des scripts','Ajouter du style'],a:0,x:'HTML = HyperText Markup Language, la structure des pages.'},
+  {r:'milspec',cat:'Prog',q:'Qu\'est-ce que le SQL ?',c:['Langage front-end','Langage pour interroger les BD','Langage de style web','Protocole réseau'],a:1,x:'SQL = Structured Query Language, pour les bases de données relationnelles.'},
+  {r:'milspec',cat:'Prog',q:'Qu\'est-ce qu\'une fonction en prog ?',c:['Bloc de code réutilisable','Variable spéciale','Commentaire','Boucle nommée'],a:0,x:'Fonction = bloc de code nommé, appelable à volonté.'},
+  {r:'milspec',cat:'Systèmes',q:'Que gère le kernel d\'un OS ?',c:['L\'antivirus','Le navigateur','Les ressources matérielles','L\'interface graphique'],a:2,x:'Le noyau gère CPU, mémoire, périphériques.'},
+  {r:'milspec',cat:'Net',q:'Un routeur sert à...',c:['Afficher des pages web','Stocker des données','Diriger les paquets entre réseaux','Chiffrer'],a:2,x:'Routeur = aiguille les données entre réseau local et internet.'},
+  {r:'milspec',cat:'Web',q:'Que fait la balise <div> en HTML ?',c:['Divise la page en sections','Crée un formulaire','Insère une image','Crée un lien'],a:0,x:'<div> est un conteneur bloc, sans sens sémantique propre.'},
+  {r:'milspec',cat:'Prog',q:'Que signifie POO ?',c:['Protocole Ouvert Optimisé','Programmation Orientée Objet','Programme d\'Organisation d\'OS','Pointeur Objet Ordonné'],a:1,x:'POO = paradigme qui organise le code en objets avec attributs et méthodes.'},
+  {r:'milspec',cat:'Prog',q:'Quelle instruction SQL récupère des données ?',c:['SELECT','DELETE','INSERT','UPDATE'],a:0,x:'SELECT * FROM table retourne des lignes de données.'},
+  {r:'milspec',cat:'Net',q:'Quel protocole donne une IP automatiquement ?',c:['HTTP','FTP','DNS','DHCP'],a:3,x:'DHCP = Dynamic Host Configuration Protocol, attribue les adresses IP.'},
+  {r:'milspec',cat:'Prog',q:'Qu\'est-ce qu\'une boucle "while" ?',c:['Répète tant qu\'une condition est vraie','Appelle une fonction','Crée une variable','S\'exécute un nombre fixe de fois'],a:0,x:'while(condition) continue à boucler tant que la condition est vraie.'},
+  {r:'milspec',cat:'Systèmes',q:'Que signifie chmod 755 sous Linux ?',c:['rwxr-xr-x (proprio=tout, groupe/autres=lecture+exéc.)','r--r--r-- (lecture uniquement)','rw-rw-rw- (lecture seule)','rwxrwxrwx (tout le monde peut tout)'],a:0,x:'7=rwx (proprio), 5=r-x (groupe), 5=r-x (autres).'},
+  // ── DIFFICILE ──
+  {r:'restricted',cat:'Sécurité',q:'Qu\'est-ce qu\'une attaque XSS ?',c:['Injection de script dans une page web','Interception réseau','Déni de service','Attaque par force brute'],a:0,x:'XSS = Cross-Site Scripting : injection de JS malveillant dans une page.'},
+  {r:'restricted',cat:'Prog',q:'Qu\'est-ce que la récursion ?',c:['Fonction qui s\'appelle elle-même','Héritage entre classes','Boucle infinie','Variable globale'],a:0,x:'Récursion = fonction qui se rappelle jusqu\'à atteindre un cas de base.'},
+  {r:'restricted',cat:'BD',q:'Qu\'est-ce qu\'une SQL Injection ?',c:['Optimisation de requête','Type de jointure','Requête malveillante via saisie utilisateur','Injection de données légitimes'],a:2,x:'SQL Injection : on insère du SQL dans un champ pour manipuler la BD.'},
+  {r:'restricted',cat:'Prog',q:'LIFO décrit quel structure de données ?',c:['Pile (Stack)','File (Queue)','Arbre binaire','Liste chaînée'],a:0,x:'LIFO = Last In First Out = pile, comme des assiettes empilées.'},
+  {r:'restricted',cat:'Prog',q:'FIFO décrit quel structure de données ?',c:['Hashmap','Graphe','File (Queue)','Pile (Stack)'],a:2,x:'FIFO = First In First Out = file d\'attente, comme à la caisse.'},
+  {r:'restricted',cat:'Prog',q:'Que retourne une fonction de hachage ?',c:['Un texte chiffré déchiffrable','Un entier aléatoire','Une empreinte de taille fixe','L\'original en plus court'],a:2,x:'Hash = empreinte fixe, non réversible. Utilisée pour mots de passe, intégrité...'},
+  {r:'restricted',cat:'Net',q:'Qu\'est-ce qu\'un VPN ?',c:['Protocole de routage','Serveur DNS privé','Tunnel chiffré sur internet','Pare-feu avancé'],a:2,x:'VPN = Virtual Private Network, chiffre et redirige le trafic réseau.'},
+  {r:'restricted',cat:'Prog',q:'Quelle est la complexité d\'une recherche binaire ?',c:['O(n²)','O(log n)','O(1)','O(n)'],a:1,x:'Recherche binaire divise le tableau par 2 à chaque étape → O(log n).'},
+  {r:'restricted',cat:'Prog',q:'Qu\'est-ce qu\'une exception en programmation ?',c:['Type de boucle','Commentaire spécial','Erreur capturée à l\'exécution','Variable globale'],a:2,x:'Exception = erreur levée pendant l\'exécution, attrapable avec try/catch.'},
+  {r:'restricted',cat:'Sécurité',q:'Qu\'est-ce qu\'un certificat SSL/TLS ?',c:['Type de cookie','Protocole email','Fichier de config Apache','Clé de chiffrement pour HTTPS'],a:3,x:'SSL/TLS chiffre les échanges entre client et serveur (cadenas dans l\'URL).'},
+  {r:'restricted',cat:'Prog',q:'Qu\'est-ce que le polymorphisme ?',c:['Héritage multiple','Même interface, comportements différents selon le type','Variable qui change de type','Deux classes identiques'],a:1,x:'Polymorphisme : une méthode agit différemment selon l\'objet qui l\'appelle.'},
+  {r:'restricted',cat:'BD',q:'Quelle clé identifie de façon unique chaque ligne d\'une table ?',c:['Clé primaire (PRIMARY KEY)','Index unique','Clé étrangère','Contrainte NOT NULL'],a:0,x:'La PRIMARY KEY garantit l\'unicité de chaque enregistrement.'},
+  {r:'restricted',cat:'Net',q:'Que signifie NAT ?',c:['Network Address Translation','New Architecture TCP','Network Access Token','Node Address Table'],a:0,x:'NAT traduit les IP privées (192.168.x.x) en IP publique pour internet.'},
+  {r:'restricted',cat:'Prog',q:'Qu\'est-ce qu\'une API REST ?',c:['Interface web utilisant HTTP et les ressources URL','Type de cache','Langage de script serveur','Protocole de base de données'],a:0,x:'REST utilise HTTP (GET, POST, PUT, DELETE) pour manipuler des ressources.'},
+  {r:'restricted',cat:'Prog',q:'Quel opérateur est utilisé pour l\'héritage en Java ?',c:['implements','extends','super','inherits'],a:1,x:'En Java, "class Chien extends Animal" hérite des membres d\'Animal.'},
+  // ── TRÈS DIFFICILE ──
+  {r:'classified',cat:'Prog',q:'Qu\'est-ce qu\'un mutex ?',c:['Mécanisme d\'exclusion mutuelle pour threads','Type de données concurrent','Gestionnaire de mémoire','Protocole réseau'],a:0,x:'Mutex = MUTual EXclusion : empêche deux threads d\'accéder au même code en même temps.'},
+  {r:'classified',cat:'Net',q:'Que signifie CORS ?',c:['Cached Origin Response Set','Cross-Origin Resource Sharing','Core Operating Resource System','Central OS Routing Service'],a:1,x:'CORS définit qui peut accéder aux ressources d\'une autre origine (domaine/port).'},
+  {r:'classified',cat:'Prog',q:'Qu\'est-ce qu\'un deadlock ?',c:['Erreur de segmentation','Blocage mutuel de deux processus s\'attendant mutuellement','Boucle infinie dans un thread','Fuite mémoire critique'],a:1,x:'Deadlock : deux processus se bloquent mutuellement en attendant l\'autre.'},
+  {r:'classified',cat:'Prog',q:'Que fait un garbage collector ?',c:['Compresse les données','Supprime les logs','Libère automatiquement la mémoire non utilisée','Nettoie les fichiers temporaires'],a:2,x:'Le GC détecte et libère la mémoire des objets non référencés.'},
+  {r:'classified',cat:'Prog',q:'Quel design pattern crée une instance unique d\'une classe ?',c:['Decorator','Singleton','Factory','Observer'],a:1,x:'Singleton = classe qui garantit une seule instance globale.'},
+  {r:'classified',cat:'BD',q:'Qu\'est-ce qu\'une jointure (JOIN) SQL ?',c:['Copie une table','Fusionne deux bases de données','Combine des lignes de plusieurs tables selon une condition','Trie les résultats'],a:2,x:'JOIN associe les lignes de tables différentes via une clé commune.'},
+  {r:'classified',cat:'Sécurité',q:'Qu\'est-ce qu\'une attaque MITM ?',c:['Déni de service distribué','Attaque par dictionnaire','Injection de code','Interception entre deux parties communicantes'],a:3,x:'MITM = Man In The Middle : attaquant intercepte/modifie les communications.'},
+  {r:'classified',cat:'Prog',q:'Que signifie O(1) en complexité algorithmique ?',c:['Complexité quadratique','Complexité logarithmique','Temps constant quelle que soit la taille','Complexité linéaire'],a:2,x:'O(1) = temps d\'exécution constant, indépendant de n. Exemple : accès tableau par index.'},
+  {r:'classified',cat:'Net',q:'Qu\'est-ce qu\'un socket ?',c:['Type de variable','Système de cache','Protocole de transfert','Point de communication bidirectionnel entre processus/machines'],a:3,x:'Socket = endpoint pour communiquer en TCP/UDP, identifié par IP:port.'},
+  {r:'classified',cat:'Prog',q:'Qu\'est-ce que l\'injection de dépendances ?',c:['Hériter d\'une classe abstraite','Fournir les dépendances de l\'extérieur plutôt que de les créer soi-même','Importer des bibliothèques','Compiler du code dynamiquement'],a:1,x:'DI = Dependency Injection : les dépendances sont passées en paramètre, pas instanciées dedans.'},
+  {r:'classified',cat:'Prog',q:'Que fait le mot-clé "volatile" en Java/C ?',c:['Force la lecture depuis la mémoire principale, pas le cache','Initialise à zéro','Rend une variable globale','Déclare une variable constante'],a:0,x:'"volatile" évite que le thread lise une valeur en cache CPU, garantissant la fraîcheur.'},
+  {r:'classified',cat:'Systèmes',q:'Que signifie une adresse mémoire en C obtenue par malloc() ?',c:['Référence à un objet Java','Adresse sur la pile (stack)','Pointeur vers espace heap alloué dynamiquement','Valeur de la variable'],a:2,x:'malloc() alloue sur le tas (heap), retourne un pointeur. À libérer avec free().'},
+];
+
+let score=0,opened=0,streak=0,hist=[];
+const reelEl=document.getElementById('reel');
+const rWrap=document.getElementById('rouletteWrap');
+const openBtn=document.getElementById('openBtn');
+const resPanel=document.getElementById('resultPanel');
+const LETTERS=['A','B','C','D'];
+
+function rollRarity(){
+  const total=Object.values(R).reduce((s,v)=>s+v.w,0);
+  let rand=Math.random()*total;
+  for(const key in R){rand-=R[key].w;if(rand<=0)return key;}
+  return 'milspec';
+}
+function pickQ(rarity){
+  const list=QS.filter(q=>q.r===rarity);
+  if(!list.length)return QS[0];
+  return list[Math.floor(Math.random()*list.length)];
+}
+function makeCard(rarity){
+  const d=document.createElement('div');
+  d.className='rcard '+R[rarity].cls;
+  d.innerHTML='<div class="rcard-inner"><img class="rcard-img" src="'+R[rarity].img+'" alt="'+R[rarity].label+'"><span class="rlabel">'+R[rarity].label+'</span></div>';
+  return d;
+}
+function updateCentering(){
+  const wRect=rWrap.getBoundingClientRect();const cx=wRect.left+wRect.width/2;
+  reelEl.querySelectorAll('.rcard').forEach(c=>{
+    const r=c.getBoundingClientRect();
+    if(Math.abs(r.left+r.width/2-cx)<80)c.classList.add('centered');
+    else c.classList.remove('centered');
+  });
+}
+function buildIdleReel(){
+  reelEl.innerHTML='';reelEl.style.transition='none';reelEl.style.transform='translateX(0)';
+  for(let i=0;i<14;i++)reelEl.appendChild(makeCard(rollRarity()));
+  updateCentering();
+}
+buildIdleReel();
+
+openBtn.addEventListener('click',function(){
+  if(spinning)return;
+  if(!firstSpin){
+    if(!canOpenMore()){
+      document.getElementById('noTokensMsg').style.display='block';
+      document.getElementById('noTokensTxt').textContent='Limite de '+MAX_OPENS+' ouvertures atteinte ! L\'admin doit réinitialiser.';
+      return;
+    }
+    if(getTokens()<OPEN_COST){
+      document.getElementById('noTokensMsg').style.display='block';
+      document.getElementById('noTokensTxt').textContent='Pas assez de jetons ! (besoin : '+OPEN_COST+')';
+      return;
+    }
+    setTokens(getTokens()-OPEN_COST);
+    setOpens(getOpens()+1);
+    pushHistory('📦 Ouverture — Caisse Intermédiaire','-'+OPEN_COST);
+    showCostPopup();
+  }
+  firstSpin=false;
+
+  spinning=true;answered=false;
+  openBtn.disabled=true;
+  document.getElementById('noTokensMsg').style.display='none';
+  resPanel.classList.remove('show');
+  document.getElementById('feedbackDiv').classList.remove('show');
+
+  const rarity=rollRarity();
+  currentQ=pickQ(rarity);
+
+  reelEl.innerHTML='';reelEl.style.transition='none';reelEl.style.transform='translateX(0)';
+  const BEFORE=5,SPIN=40,WIN_I=BEFORE+SPIN;
+  for(let i=0;i<WIN_I;i++)reelEl.appendChild(makeCard(rollRarity()));
+  const winCard=makeCard(rarity);
+  reelEl.appendChild(winCard);
+  for(let i=0;i<6;i++)reelEl.appendChild(makeCard(rollRarity()));
+
+  const wRect=rWrap.getBoundingClientRect();
+  const winRect=winCard.getBoundingClientRect();
+  const target=wRect.left+wRect.width/2-(winRect.left+winRect.width/2);
+  const finalX=target+(Math.random()-.5)*18;
+
+  reelEl.getBoundingClientRect();
+  let startTime=null;const duration=4800;
+  function anim(ts){
+    if(!startTime)startTime=ts;
+    const p=ts-startTime;const t=Math.min(p/duration,1);
+    const ease=1-Math.pow(1-t,4);
+    reelEl.style.transform='translateX('+Math.round(ease*finalX)+'px)';
+    updateCentering();
+    if(p<duration){requestAnimationFrame(anim);}
+    else{
+      reelEl.style.transform='translateX('+Math.round(target)+'px)';
+      updateCentering();winCard.classList.add('winner');
+      setTimeout(function(){showQuestion();spinning=false;},350);
+    }
+  }
+  requestAnimationFrame(anim);
+});
+
+function showQuestion(){
+  opened++;document.getElementById('s-opened').textContent=opened;
+  resPanel.classList.add('show');
+  const rb=document.getElementById('rbadge');
+  rb.textContent=R[currentQ.r].label;rb.className='rbadge '+R[currentQ.r].badge;
+  document.getElementById('rcat').textContent=currentQ.cat;
+  document.getElementById('rpts').textContent='+'+R[currentQ.r].pts+' 🪙 si correct';
+  document.getElementById('questionTxt').textContent=currentQ.q;
+  const cDiv=document.getElementById('choicesDiv');cDiv.innerHTML='';
+  currentQ.c.forEach(function(text,i){
+    const btn=document.createElement('button');
+    btn.className='cbtn';btn.setAttribute('data-letter',LETTERS[i]);btn.textContent=text;
+    btn.addEventListener('click',function(){answer(i);});
+    cDiv.appendChild(btn);
+  });
+  resPanel.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function answer(idx){
+  if(answered)return;answered=true;
+  const btns=document.getElementById('choicesDiv').querySelectorAll('.cbtn');
+  btns.forEach(function(b){b.disabled=true;});
+  const correct=idx===currentQ.a;
+  btns[currentQ.a].classList.add(correct?'correct':'reveal');
+  if(!correct)btns[idx].classList.add('wrong');
+
+  const gain=correct?R[currentQ.r].pts:0;
+  score+=gain;streak=correct?streak+1:0;
+  document.getElementById('s-score').textContent=score;
+  document.getElementById('s-streak').textContent=streak;
+
+  if(correct){
+    const cur=getTokens();
+    setTokens(cur+gain);
+    pushHistory('✅ Bonne réponse — '+R[currentQ.r].label,'+'+gain);
+    showTokenPopup(gain);
+    launchConfetti(currentQ.r);
+  }
+
+  const sgain=document.getElementById('sgain');
+  sgain.textContent=correct?'+'+gain+' 🪙':'-0';
+  sgain.className='sgain '+(correct?'pos':'zero');
+  document.getElementById('expl').textContent=currentQ.x;
+  document.getElementById('feedbackDiv').classList.add('show');
+
+  hist.unshift({q:currentQ.q,correct,r:currentQ.r,pts:gain});
+  renderHist();
+
+  setTimeout(function(){checkCanOpen();},600);
+}
+
+function renderHist(){
+  const histEl=document.getElementById('historyEl');histEl.classList.add('show');
+  const hlist=document.getElementById('hlist');hlist.innerHTML='';
+  hist.slice(0,12).forEach(function(h){
+    const el=document.createElement('div');
+    el.className='hitem';el.style.borderLeftColor=R[h.r].color;
+    el.innerHTML='<span class="hq">'+h.q+'</span><span class="hpts '+(h.pts>0?'pos':'zero')+'">'+(h.pts>0?'+'+h.pts+' 🪙':'-0')+'</span><span class="hrar">'+R[h.r].label+'</span>';
+    hlist.appendChild(el);
+  });
+}
+
+window.addEventListener('focus',()=>{updateTokenUI();updateOpensUI();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){updateTokenUI();updateOpensUI();}});
+</script>
+</body>
+</html>

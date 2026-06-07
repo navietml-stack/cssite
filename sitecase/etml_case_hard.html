@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ETML Case — Expert</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#1a1410;--bg2:#0d0a08;--panel:#1e1a16;--panel2:#2a2218;--border:#3a2a20;
+  --covert:#eb4b4b;--gold:#e4ae39;--impossible:#e4ae39;
+  --classified:#d32ce6;
+}
+html,body{min-height:100%;background:var(--bg2);color:#c8c0b9;font-family:'DM Sans',sans-serif;font-size:15px;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(235,75,75,.015) 1px,transparent 1px),linear-gradient(90deg,rgba(235,75,75,.015) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0}
+
+.navbar{background:rgba(8,5,3,.97);border-bottom:2px solid rgba(235,75,75,.45);padding:0 32px;height:64px;position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.nav-brand{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;letter-spacing:2px;color:#fff;text-transform:uppercase}
+.nav-brand span{color:#eb4b4b}
+.nav-stats{display:flex;gap:24px}
+.hstat{text-align:center}
+.hstat-v{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:#fff;line-height:1}
+.hstat-l{font-size:10px;color:#556;text-transform:uppercase;letter-spacing:1px}
+.nav-right{display:flex;align-items:center;gap:12px}
+.back-btn{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#889;background:rgba(255,255,255,.04);border:1px solid var(--border);padding:8px 14px;border-radius:6px;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.back-btn:hover{border-color:#554;color:#aab}
+.token-display{display:flex;align-items:center;gap:8px;background:rgba(228,174,57,.08);border:1px solid rgba(228,174,57,.2);padding:6px 14px;border-radius:20px}
+.token-coin-sm{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#f0c040,#c8860a);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;font-family:'Rajdhani',sans-serif;flex-shrink:0}
+.token-val{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:var(--gold)}
+
+.token-gain-popup{position:fixed;top:80px;right:32px;background:linear-gradient(135deg,rgba(228,174,57,.25),rgba(228,174,57,.05));border:1px solid rgba(228,174,57,.6);border-radius:8px;padding:12px 20px;font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:#f5c842;z-index:500;display:none;animation:popupIn .4s cubic-bezier(.34,.1,.68,.55)}
+.cost-popup{position:fixed;top:80px;left:32px;background:linear-gradient(135deg,rgba(235,75,75,.2),rgba(235,75,75,.05));border:1px solid rgba(235,75,75,.4);border-radius:8px;padding:12px 20px;font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:#f07070;z-index:500;display:none;animation:popupIn .4s cubic-bezier(.34,.1,.68,.55)}
+@keyframes popupIn{0%{opacity:0;transform:scale(.7) translateY(-10px)}70%{transform:scale(1.05)}100%{opacity:1;transform:scale(1) translateY(0)}}
+
+.opens-bar{background:rgba(235,75,75,.07);border:1px solid rgba(235,75,75,.2);border-radius:8px;padding:8px 16px;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.opens-dots{display:flex;gap:4px}
+.odot{width:12px;height:12px;border-radius:50%}
+.odot.used{background:#eb4b4b;box-shadow:0 0 6px rgba(235,75,75,.5)}
+.odot.avail{background:#e4ae39;box-shadow:0 0 4px rgba(228,174,57,.4)}
+.opens-label{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;color:#eb4b4b}
+
+.main{max-width:900px;margin:0 auto;padding:32px 20px 80px;position:relative;z-index:1}
+
+.case-header{text-align:center;margin-bottom:28px}
+.case-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#eb4b4b;background:rgba(235,75,75,.08);border:1px solid rgba(235,75,75,.25);padding:5px 16px;border-radius:20px;margin-bottom:14px}
+.case-title{font-family:'Rajdhani',sans-serif;font-size:clamp(32px,6vw,54px);font-weight:700;line-height:.95;letter-spacing:-1px;text-transform:uppercase;color:#fff;margin-bottom:6px}
+.case-title .accent{color:#eb4b4b;text-shadow:0 0 30px rgba(235,75,75,.5)}
+.case-sub{font-size:13px;color:#554;max-width:440px;margin:10px auto 0;line-height:1.6}
+.cost-banner{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(228,174,57,.18),rgba(228,174,57,.05));border:2px solid rgba(228,174,57,.45);padding:10px 22px;border-radius:30px;margin:14px auto 0;font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;color:var(--gold);letter-spacing:1px}
+.cost-coin{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#f0c040,#c8860a);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;flex-shrink:0}
+
+.legend{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.leg{font-size:11px;font-weight:600;padding:4px 14px;border-radius:2px;text-transform:uppercase;letter-spacing:.5px;border-left:3px solid}
+.leg-classified{background:rgba(211,44,230,.1);border-color:#d32ce6;color:#d32ce6}
+.leg-covert{background:rgba(235,75,75,.1);border-color:#eb4b4b;color:#eb4b4b}
+.leg-impossible{background:rgba(228,174,57,.1);border-color:#e4ae39;color:#e4ae39}
+
+.prob-bar{display:flex;height:6px;border-radius:3px;overflow:hidden;margin:0 auto 8px;max-width:400px;gap:2px}
+.prob-seg{border-radius:2px}
+.prob-labels{display:flex;justify-content:center;gap:16px;font-size:11px;color:#667;margin-bottom:24px}
+.prob-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+
+.roulette-wrap{position:relative;background:#080503;border:1px solid var(--border);border-radius:4px;height:220px;overflow:hidden;margin-bottom:0;display:flex;align-items:center}
+.roulette-wrap::before{content:'';position:absolute;left:50%;transform:translateX(-50%);top:0;bottom:0;width:72px;background:linear-gradient(90deg,transparent,rgba(255,100,80,.05) 35%,rgba(255,120,80,.1) 50%,rgba(255,100,80,.05) 65%,transparent);z-index:9;pointer-events:none}
+.centerline{position:absolute;left:50%;transform:translateX(-50%);top:0;bottom:0;width:3px;background:linear-gradient(180deg,#eb4b4b,rgba(235,75,75,.3));z-index:10;pointer-events:none;box-shadow:0 0 20px rgba(235,75,75,.7)}
+.roulette-wrap::after{content:'';position:absolute;left:50%;transform:translateX(-50%);top:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:13px solid #eb4b4b;z-index:11;pointer-events:none}
+.marker-bot{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:13px solid #eb4b4b;z-index:11;pointer-events:none}
+.fade-l{position:absolute;left:0;top:0;bottom:0;width:130px;background:linear-gradient(90deg,#080503,rgba(8,5,3,.5) 60%,transparent);z-index:9;pointer-events:none}
+.fade-r{position:absolute;right:0;top:0;bottom:0;width:130px;background:linear-gradient(-90deg,#080503,rgba(8,5,3,.5) 60%,transparent);z-index:9;pointer-events:none}
+.reel{display:flex;align-items:center;height:100%;gap:10px;padding:0 4px;will-change:transform}
+
+.rcard{flex-shrink:0;width:150px;height:140px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-bottom:4px solid;padding:10px;position:relative;overflow:hidden;transform:scale(.85);filter:brightness(.6)}
+.rcard::before{content:'';position:absolute;inset:0;background:rgba(0,0,0,.4)}
+.rcard-inner{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.rcard-img{width:58px;height:58px;object-fit:contain;border-radius:8px}
+.rcard .rlabel{font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;opacity:.7;text-align:center}
+.rcard.centered{transform:scale(1.18);filter:brightness(1.15);z-index:5}
+.rc-classified{background:#200a28;border-color:#d32ce6;color:#d32ce6}
+.rc-covert{background:#200808;border-color:#eb4b4b;color:#eb4b4b}
+.rc-impossible{background:#2a1e00;border-color:#e4ae39;color:#e4ae39}
+.rcard.winner{animation:winnerPulse 1s cubic-bezier(.34,.1,.68,.55) forwards,winnerGlow 1.4s ease-out forwards;animation-delay:.1s,.1s;z-index:20}
+@keyframes winnerGlow{0%{box-shadow:none}15%{box-shadow:0 0 30px 10px currentColor,inset 0 0 20px rgba(255,255,255,.15)}50%{box-shadow:0 0 60px 25px currentColor,0 0 120px 40px currentColor}100%{box-shadow:0 0 20px 8px currentColor}}
+@keyframes winnerPulse{0%{transform:scale(1);filter:brightness(1)}20%{transform:scale(1.2);filter:brightness(1.5)}50%{transform:scale(1.1);filter:brightness(1.25)}100%{transform:scale(1);filter:brightness(1)}}
+
+.btn-area{background:#0c0906;border:1px solid var(--border);border-top:none;border-radius:0 0 4px 4px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px}
+.open-btn{flex:1;max-width:320px;padding:14px 24px;background:linear-gradient(135deg,#eb4b4b,#a82020);color:#fff;font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;letter-spacing:2px;text-transform:uppercase;border:none;border-radius:6px;cursor:pointer;transition:all .25s;box-shadow:0 6px 20px rgba(235,75,75,.3)}
+.open-btn:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-2px);box-shadow:0 10px 28px rgba(235,75,75,.5)}
+.open-btn:active:not(:disabled){transform:scale(.97)}
+.open-btn:disabled{opacity:.4;cursor:not-allowed}
+.spin-info{font-size:12px;color:#443;text-align:right;line-height:1.6;flex:1}
+.spin-info strong{color:#665;font-weight:500}
+.cost-reminder{display:flex;align-items:center;gap:6px;background:rgba(228,174,57,.1);border:1px solid rgba(228,174,57,.25);padding:6px 12px;border-radius:6px;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;color:var(--gold);white-space:nowrap}
+
+.result-panel{background:linear-gradient(135deg,var(--panel),#1a0e0e);border:2px solid var(--border);border-radius:8px;padding:24px;margin-bottom:20px;display:none}
+.result-panel.show{display:block;animation:popIn .5s cubic-bezier(.34,.1,.68,.55) forwards}
+@keyframes popIn{0%{opacity:0;transform:scale(.7) translateY(16px)}60%{transform:scale(1.03)}100%{opacity:1;transform:scale(1)}}
+
+.result-top{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.rbadge{font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;padding:5px 12px 5px 9px;border-left:4px solid;text-transform:uppercase;letter-spacing:1px;background:rgba(0,0,0,.4);border-radius:4px}
+.rb-classified{border-color:#d32ce6;color:#d32ce6}
+.rb-covert{border-color:#eb4b4b;color:#eb4b4b}
+.rb-impossible{border-color:#e4ae39;color:#e4ae39}
+.rcat{font-size:11px;padding:4px 11px;background:rgba(38,22,18,.8);border:1px solid var(--border);border-radius:4px;color:#776;text-transform:uppercase;letter-spacing:.5px}
+.rpts{margin-left:auto;font-size:13px;font-weight:600;color:#ddd;background:rgba(235,75,75,.12);padding:4px 12px;border-radius:4px}
+
+.question{font-size:18px;font-weight:600;line-height:1.65;margin-bottom:20px;color:#fff;animation:slideInL .4s cubic-bezier(.34,.1,.68,.55)}
+@keyframes slideInL{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}}
+.choices{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.cbtn{text-align:left;background:linear-gradient(135deg,var(--panel2),rgba(42,34,24,.8));border:2px solid var(--border);color:#aa9;font-family:'DM Sans',sans-serif;font-size:14px;padding:12px 16px;border-radius:6px;cursor:pointer;transition:all .22s;display:flex;align-items:center;gap:10px}
+.cbtn::before{content:attr(data-letter);font-family:'Rajdhani',sans-serif;font-weight:700;font-size:13px;color:#665;min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:rgba(102,90,50,.25);border-radius:4px;transition:all .2s;flex-shrink:0}
+.cbtn:hover:not(:disabled){border-color:#665;transform:translateX(6px)}
+.cbtn.correct{border-color:#5de881!important;background:rgba(11,34,24,.9)!important;color:#5de881!important;animation:popCorrect .35s cubic-bezier(.34,.1,.68,.55)}
+.cbtn.correct::before{color:#5de881!important}
+.cbtn.wrong{border-color:#f07070!important;background:rgba(34,8,8,.9)!important;color:#f07070!important;animation:shake .35s}
+.cbtn.wrong::before{color:#f07070!important}
+.cbtn.reveal{border-color:#5de881!important;background:rgba(11,34,24,.4)!important;color:#5de881!important;opacity:.5}
+.cbtn.reveal::before{color:#5de881!important}
+@keyframes popCorrect{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.feedback{display:none;border-top:2px solid var(--border);padding-top:16px;font-size:13px;line-height:1.6;color:#776;align-items:flex-start;gap:12px;animation:fadeUp .4s ease .25s both}
+.feedback.show{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.sgain{font-family:'Rajdhani',sans-serif;font-size:30px;font-weight:700;flex-shrink:0;line-height:1;margin-top:-2px;animation:popScale .35s cubic-bezier(.34,.1,.68,.55) .3s both}
+.sgain.pos{color:#f5c842}.sgain.zero{color:#665}
+@keyframes popScale{0%{transform:scale(.5) rotateZ(-8deg)}60%{transform:scale(1.12) rotateZ(4deg)}100%{transform:scale(1) rotateZ(0)}}
+
+.no-tokens-msg{display:none;background:rgba(235,75,75,.1);border:1px solid rgba(235,75,75,.3);border-radius:8px;padding:14px 18px;margin-bottom:16px;text-align:center;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:#eb4b4b;letter-spacing:.5px}
+.no-tokens-msg a{color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(228,174,57,.4)}
+.no-tokens-msg a:hover{border-bottom-color:var(--gold)}
+
+.history{display:none;margin-top:4px}
+.history.show{display:block}
+.htitle{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;color:#554;text-transform:uppercase;margin-bottom:10px}
+.hlist{display:flex;flex-direction:column;gap:5px}
+.hitem{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.25);border:1px solid var(--border);border-left:4px solid;border-radius:4px;padding:8px 12px;font-size:12px;color:#776;transition:all .15s}
+.hitem:hover{transform:translateX(3px)}
+.hq{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#aa9}
+.hpts{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;flex-shrink:0}
+.hpts.pos{color:#f5c842}.hpts.zero{color:#665}
+.hrar{font-size:10px;color:#554;flex-shrink:0;text-transform:uppercase;letter-spacing:.5px}
+
+canvas#confettiCanvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999}
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+<div class="token-gain-popup" id="tokenPopup"></div>
+<div class="cost-popup" id="costPopup"></div>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-brand" style="text-decoration:none;cursor:pointer">🎮 ETML <span>CASES</span></a>
+  <div class="nav-stats">
+    <div class="hstat"><div class="hstat-v" id="s-score">0</div><div class="hstat-l">Score</div></div>
+    <div class="hstat"><div class="hstat-v" id="s-opened">0</div><div class="hstat-l">Caisses</div></div>
+    <div class="hstat"><div class="hstat-v" id="s-streak">0</div><div class="hstat-l">Série 🔥</div></div>
+  </div>
+  <div class="nav-right">
+    <a href="index.html" class="back-btn">◀ Accueil</a>
+    <div class="token-display">
+      <div class="token-coin-sm" id="tCoin">0</div>
+      <div class="token-val" id="tVal">0</div>
+      <div style="font-size:11px;color:#665;text-transform:uppercase;letter-spacing:1px;margin-left:2px">jetons</div>
+    </div>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="case-header">
+    <div class="case-eyebrow">💀 Caisse Compilation</div>
+    <div class="case-title">Caisse <span class="accent">Expert</span></div>
+    <p class="case-sub">Très difficile · Maître · ★ Impossible — Seulement pour les meilleurs. Bonne chance.</p>
+    <div style="display:flex;justify-content:center;margin-top:14px">
+      <div class="cost-banner">
+        <div class="cost-coin">🪙</div>
+        <span>3 jetons par ouverture de caisse</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="opens-bar" id="opensBar">
+    <div class="opens-dots" id="opensDots"></div>
+    <div class="opens-label" id="opensLabel"></div>
+  </div>
+
+  <div class="legend">
+    <div class="leg leg-classified">Très difficile <span style="opacity:.5">7pts · 45%</span></div>
+    <div class="leg leg-covert">Maître <span style="opacity:.5">8pts · 35%</span></div>
+    <div class="leg leg-impossible">★ Impossible <span style="opacity:.5">9pts · 20%</span></div>
+  </div>
+
+  <div class="prob-bar">
+    <div class="prob-seg" style="flex:45;background:#d32ce6;opacity:.7"></div>
+    <div class="prob-seg" style="flex:35;background:#eb4b4b;opacity:.7"></div>
+    <div class="prob-seg" style="flex:20;background:#e4ae39;opacity:.7"></div>
+  </div>
+  <div class="prob-labels">
+    <span><span class="prob-dot" style="background:#d32ce6"></span>Très difficile 45%</span>
+    <span><span class="prob-dot" style="background:#eb4b4b"></span>Maître 35%</span>
+    <span><span class="prob-dot" style="background:#e4ae39"></span>★ Impossible 20%</span>
+  </div>
+
+  <div class="no-tokens-msg" id="noTokensMsg">
+    🔒 <span id="noTokensTxt">Pas assez de jetons !</span> Retourne à l'<a href="index.html">accueil</a>.
+  </div>
+
+  <div class="roulette-wrap" id="rouletteWrap">
+    <div class="centerline"></div>
+    <div class="reel" id="reel"></div>
+    <div class="marker-bot"></div>
+    <div class="fade-l"></div>
+    <div class="fade-r"></div>
+  </div>
+
+  <div class="btn-area">
+    <button class="open-btn" id="openBtn">💀 Ouvrir la caisse</button>
+    <div class="cost-reminder">🪙 Coût : 3 jetons</div>
+    <div class="spin-info">
+      <strong>Bonne réponse = jetons gagnés :</strong><br>
+      Très difficile +7 🪙 · Maître +8 🪙 · ★ Impossible +9 🪙
+    </div>
+  </div>
+
+  <div class="result-panel" id="resultPanel">
+    <div class="result-top">
+      <span class="rbadge" id="rbadge"></span>
+      <span class="rcat" id="rcat"></span>
+      <span class="rpts" id="rpts"></span>
+    </div>
+    <div class="question" id="questionTxt"></div>
+    <div class="choices" id="choicesDiv"></div>
+    <div class="feedback" id="feedbackDiv">
+      <span class="sgain" id="sgain"></span>
+      <span id="expl"></span>
+    </div>
+  </div>
+
+  <div class="history" id="historyEl">
+    <div class="htitle">Historique</div>
+    <div class="hlist" id="hlist"></div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY='etml_tokens_v1';
+const HISTORY_KEY='etml_history_v1';
+const OPENS_KEY='etml_opens_v1';
+const OPEN_COST=3;
+const MAX_OPENS=5;
+
+let spinning=false,answered=false,currentQ=null;
+
+function getTokens(){return parseInt(localStorage.getItem(STORAGE_KEY)||'0')}
+function setTokens(n){localStorage.setItem(STORAGE_KEY,Math.max(0,n));updateTokenUI()}
+function getOpens(){return parseInt(localStorage.getItem(OPENS_KEY)||'0')}
+function setOpens(n){localStorage.setItem(OPENS_KEY,Math.max(0,n));updateOpensUI()}
+function canOpenMore(){return getOpens()<MAX_OPENS}
+function pushHistory(action,amount){
+  const h=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');
+  h.unshift({action,amount,date:new Date().toLocaleString('fr-CH')});
+  localStorage.setItem(HISTORY_KEY,JSON.stringify(h.slice(0,200)));
+}
+
+function updateTokenUI(){
+  const t=getTokens();
+  document.getElementById('tCoin').textContent=t;
+  document.getElementById('tVal').textContent=t;
+  checkCanOpen();
+}
+
+function updateOpensUI(){
+  const used=getOpens();
+  const dots=document.getElementById('opensDots');
+  let html='';
+  for(let i=0;i<MAX_OPENS;i++){
+    html+='<div class="odot '+(i<used?'used':'avail')+'"></div>';
+  }
+  dots.innerHTML=html;
+  document.getElementById('opensLabel').textContent=used+' / '+MAX_OPENS+' ouvertures utilisées';
+  checkCanOpen();
+}
+
+function checkCanOpen(){
+  const btn=document.getElementById('openBtn');
+  const noTok=document.getElementById('noTokensMsg');
+  const noTxt=document.getElementById('noTokensTxt');
+  if(spinning)return;
+  if(!canOpenMore()){
+    btn.disabled=true;
+    noTok.style.display='block';
+    noTxt.textContent='Limite de '+MAX_OPENS+' ouvertures atteinte !';
+  } else if(getTokens()<OPEN_COST){
+    btn.disabled=true;
+    noTok.style.display='block';
+    noTxt.textContent='Pas assez de jetons ! (besoin : '+OPEN_COST+')';
+  } else {
+    btn.disabled=false;
+    noTok.style.display='none';
+  }
+}
+
+updateTokenUI();
+updateOpensUI();
+
+function showTokenPopup(gain){
+  const el=document.getElementById('tokenPopup');
+  el.textContent='+'+gain+' 🪙 jeton'+(gain>1?'s':'')+'  gagné'+(gain>1?'s':'')+'!';
+  el.style.display='block';
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>el.style.display='none',2500);
+}
+function showCostPopup(){
+  const el=document.getElementById('costPopup');
+  el.textContent='-'+OPEN_COST+' 🪙 jetons dépensés';
+  el.style.display='block';
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>el.style.display='none',1800);
+}
+
+let confettiP=[],animRun=false;
+function hexToRgb(h){const r=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(h);return r?{r:parseInt(r[1],16),g:parseInt(r[2],16),b:parseInt(r[3],16)}:null}
+function rgbToHex(r,g,b){return'#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+function genColors(c){const rgb=hexToRgb(c);if(!rgb)return[c];return[c,rgbToHex(Math.min(255,rgb.r+60),Math.min(255,rgb.g+60),Math.min(255,rgb.b+60)),rgbToHex(Math.max(0,rgb.r-40),Math.max(0,rgb.g-40),Math.max(0,rgb.b-40))]}
+function launchConfetti(rarity){
+  if(animRun)return;animRun=true;
+  const cols=genColors(R[rarity].color);
+  confettiP=[];
+  const count=rarity==='impossible'?350:220;
+  for(let i=0;i<count;i++)confettiP.push({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight-window.innerHeight,size:Math.random()*8+3,color:cols[Math.floor(Math.random()*cols.length)],vx:(Math.random()-.5)*8,vy:Math.random()*5+2,rot:Math.random()*360,rs:(Math.random()-.5)*10,life:1,decay:Math.random()*.01+.006});
+  drawConfetti();
+}
+function drawConfetti(){
+  const cv=document.getElementById('confettiCanvas'),ctx=cv.getContext('2d');
+  cv.width=window.innerWidth;cv.height=window.innerHeight;
+  ctx.clearRect(0,0,cv.width,cv.height);
+  confettiP=confettiP.filter(p=>p.life>0);
+  confettiP.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.1;p.rot+=p.rs;p.life-=p.decay;ctx.save();ctx.globalAlpha=p.life;ctx.fillStyle=p.color;ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size);ctx.restore()});
+  if(confettiP.length>0&&animRun)requestAnimationFrame(drawConfetti);else animRun=false;
+}
+
+const R={
+  classified:{label:'Très difficile',cls:'rc-classified',badge:'rb-classified',color:'#d32ce6',pts:7,w:45,img:'https://cdn-icons-png.flaticon.com/128/6471/6471222.png'},
+  covert:{label:'Maître',cls:'rc-covert',badge:'rb-covert',color:'#eb4b4b',pts:8,w:35,img:'https://cdn-icons-png.flaticon.com/128/9092/9092382.png'},
+  impossible:{label:'★ Impossible',cls:'rc-impossible',badge:'rb-impossible',color:'#e4ae39',pts:9,w:20,img:'https://cdn-icons-png.flaticon.com/128/8894/8894966.png'},
+};
+
+const QS=[
+  // ── TRÈS DIFFICILE ──
+  {r:'classified',cat:'Prog',q:'Qu\'est-ce qu\'un mutex ?',c:['Mécanisme d\'exclusion mutuelle pour threads','Type de données concurrent','Protocole réseau','Gestionnaire de mémoire'],a:0,x:'Mutex (MUTual EXclusion) : verrou empêchant deux threads d\'exécuter un même bloc en même temps.'},
+  {r:'classified',cat:'Net',q:'Que signifie CORS ?',c:['Cross-Origin Resource Sharing','Central OS Routing Service','Core Operating Resource System','Cached Origin Response Set'],a:0,x:'CORS définit qui peut accéder aux ressources d\'une autre origine (domaine, protocole, port).'},
+  {r:'classified',cat:'Prog',q:'Qu\'est-ce qu\'un deadlock ?',c:['Fuite mémoire critique','Erreur de segmentation','Boucle infinie dans un thread','Blocage mutuel de deux processus s\'attendant'],a:3,x:'Deadlock : deux processus se bloquent indéfiniment, chacun attendant une ressource détenue par l\'autre.'},
+  {r:'classified',cat:'Prog',q:'Que fait un garbage collector ?',c:['Compresse les données','Nettoie les fichiers temporaires','Supprime les logs','Libère automatiquement la mémoire non utilisée'],a:3,x:'Le GC détecte et libère la mémoire des objets plus référencés, évitant les fuites mémoire.'},
+  {r:'classified',cat:'Prog',q:'Quel design pattern garantit une seule instance d\'une classe ?',c:['Factory','Observer','Singleton','Decorator'],a:2,x:'Singleton : une seule instance, accessible globalement. Utilisé pour les configs, logs...'},
+  {r:'classified',cat:'Sécurité',q:'Qu\'est-ce qu\'une attaque MITM ?',c:['Interception entre deux parties communicantes','Attaque par dictionnaire','Injection de code','Déni de service distribué'],a:0,x:'Man In The Middle : l\'attaquant s\'interpose dans la communication, peut lire ou modifier les données.'},
+  {r:'classified',cat:'Prog',q:'Que signifie O(1) en complexité algorithmique ?',c:['Complexité linéaire','Complexité logarithmique','Complexité quadratique','Temps constant quelle que soit la taille'],a:3,x:'O(1) = nombre d\'opérations constant, indépendant de n. Exemple : accès à un élément par index.'},
+  {r:'classified',cat:'Net',q:'Qu\'est-ce qu\'un socket ?',c:['Point de communication bidirectionnel IP:port','Protocole de transfert','Type de variable','Système de cache'],a:0,x:'Socket = endpoint identifié par IP:port pour communiquer en TCP ou UDP.'},
+  {r:'classified',cat:'Prog',q:'Que fait le mot-clé "volatile" en Java/C ?',c:['Rend globale','Force la lecture mémoire principale, pas le cache CPU','Initialise à zéro','Déclare une constante'],a:1,x:'"volatile" garantit la visibilité entre threads : chaque lecture va en RAM, pas dans le cache du processeur.'},
+  {r:'classified',cat:'Prog',q:'Qu\'est-ce que l\'injection de dépendances (DI) ?',c:['Fournir les dépendances depuis l\'extérieur','Importer des bibliothèques','Compiler dynamiquement','Hériter d\'une classe abstraite'],a:0,x:'DI = les dépendances sont injectées (constructeur, setter) plutôt qu\'instanciées en interne.'},
+  {r:'classified',cat:'Systèmes',q:'Qu\'est-ce qu\'un semaphore en programmation ?',c:['Compteur pour contrôler l\'accès à une ressource partagée','Type de pile mémoire','Instruction de branchement','Protocole réseau'],a:0,x:'Sémaphore = compteur : plusieurs threads peuvent accéder (contrairement au mutex, strictement 1 à la fois).'},
+  {r:'classified',cat:'Prog',q:'Que signifie une "race condition" ?',c:['Boucle trop rapide','Conflit de noms de variables','Erreur de compilation','Comportement dépendant de l\'ordre d\'exécution de threads'],a:3,x:'Race condition : résultat imprévisible car deux threads accèdent simultanément à une ressource partagée.'},
+  // ── MAÎTRE ──
+  {r:'covert',cat:'Systèmes',q:'Que fait l\'appel système fork() sous Unix ?',c:['Envoie un signal','Alloue de la mémoire heap','Lance un thread','Crée un processus fils copie du père'],a:3,x:'fork() duplique le processus courant. Le fils reçoit une copie de l\'espace mémoire du père.'},
+  {r:'covert',cat:'Sécurité',q:'Quelle est la différence entre chiffrement symétrique et asymétrique ?',c:['Sym : même clé pour chiffrer/déchiffrer ; Asym : clé publique/privée','Sym : RSA ; Asym : AES','Sym : plus lent ; Asym : plus rapide','Sym : pour les réseaux ; Asym : pour les fichiers'],a:0,x:'AES (sym) = même clé. RSA (asym) = paire clé publique (chiffre) / clé privée (déchiffre).'},
+  {r:'covert',cat:'Net',q:'Qu\'est-ce qu\'un WebSocket ?',c:['Type de requête HTTP','Connexion TCP bidirectionnelle persistante','Protocole de transfert de fichiers','VPN léger'],a:1,x:'WebSocket ouvre un canal full-duplex : serveur peut envoyer des données sans requête du client.'},
+  {r:'covert',cat:'Systèmes',q:'Que signifie RAID 1 ?',c:['Miroir : données identiques sur deux disques','Combinaison RAID 0+1','Parité distribuée','Striping sans redondance'],a:0,x:'RAID 1 = mirroring. Chaque écriture va sur les deux disques. Si l\'un tombe, l\'autre prend le relais.'},
+  {r:'covert',cat:'Sécurité',q:'Qu\'est-ce qu\'une "zero-day vulnerability" ?',c:['Faille découverte il y a zéro jour','Attaque lancée à minuit','Bug corrigé le jour même','Faille inconnue du vendeur, pas encore corrigée'],a:3,x:'Zero-day : vulnérabilité non encore connue ou corrigée par l\'éditeur. Très dangereuse car pas de patch.'},
+  {r:'covert',cat:'Prog',q:'Que vaut 0xFF en décimal ?',c:['127','128','256','255'],a:3,x:'FF en hexadécimal = 15×16 + 15 = 255.'},
+  {r:'covert',cat:'Prog',q:'Qu\'est-ce que le principe SOLID (lettre S) ?',c:['Secure Object Linking','Static Object Design','Single Responsibility : une classe = une responsabilité','Scalability First'],a:2,x:'S = Single Responsibility Principle : chaque classe doit avoir une seule raison de changer.'},
+  {r:'covert',cat:'BD',q:'Qu\'est-ce qu\'un index dans une base de données ?',c:['Numéro de ligne','Structure accélérant les recherches sur une colonne','Procédure stockée','Clé étrangère'],a:1,x:'Index = structure (B-tree) qui rend les SELECT rapides sur une colonne, au prix d\'un peu d\'espace et de lenteur sur INSERT.'},
+  {r:'covert',cat:'Net',q:'Qu\'est-ce que BGP ?',c:['Type de VPN','Système de fichiers réseau','Protocole de messagerie','Protocole de routage entre systèmes autonomes (internet)'],a:3,x:'BGP (Border Gateway Protocol) = protocole de routage inter-AS qui fait "tenir" l\'internet global.'},
+  {r:'covert',cat:'Prog',q:'Qu\'est-ce qu\'un "memory leak" (fuite mémoire) ?',c:['Accès à une adresse null','Variable trop grande','Buffer overflow','Mémoire allouée non libérée, s\'accumule jusqu\'au crash'],a:3,x:'Fuite mémoire : malloc() sans free() (C) ou cycles de références non gérés → la RAM se remplit progressivement.'},
+  // ── IMPOSSIBLE ──
+  {r:'impossible',cat:'Théorie',q:'Que prouve le théorème d\'incomplétude de Gödel ?',c:['Tout système formel assez puissant contient des vérités indémontrables','Les mathématiques sont complètes','Tout algorithme se termine en temps fini','P = NP'],a:0,x:'Gödel (1931) : tout système formel cohérent et assez expressif contient des énoncés vrais mais non prouvables dans ce système.'},
+  {r:'impossible',cat:'Théorie',q:'Qu\'est-ce que le problème P vs NP ?',c:['P est plus rapide que NP','Problème de tri optimal','NP signifie "Not Possible"','Peut-on résoudre efficacement ce qu\'on peut vérifier efficacement ?'],a:3,x:'P = problèmes résolubles en temps polynomial. NP = vérifiables en temps polynomial. P=NP ? Inconnu. Problème du millénaire (1M$).'},
+  {r:'impossible',cat:'Net',q:'Qu\'est-ce que le théorème CAP ?',c:['Cohérence, Disponibilité, Tolérance aux partitions : on ne peut en garantir que 2','Cache, API, Proxy','Cryptographie, Authentification, Permissions','Compression, Authentification, Protocole'],a:0,x:'CAP (Brewer) : un système distribué ne peut garantir simultanément Consistency, Availability et Partition tolerance.'},
+  {r:'impossible',cat:'Théorie',q:'Qu\'est-ce qu\'un problème NP-complet ?',c:['Problème résolu en O(n²)','Problème linéaire complexe','Problème NP auquel tout problème NP se réduit polynomialement','Problème impossible à résoudre'],a:2,x:'NP-complet = problème NP qui est aussi NP-difficile. Si on en résout un en P, tous les NP sont résolus. Ex: 3-SAT, Voyageur.'},
+  {r:'impossible',cat:'Systèmes',q:'Que signifie le principe de moindre privilège (PoLP) ?',c:['Chaque composant ne doit avoir que les droits strictement nécessaires','Root par défaut pour simplifier','Supprimer les logs sensibles','Chiffrer toutes les données'],a:0,x:'PoLP = Principle of Least Privilege : limiter les droits minimise la surface d\'attaque.'},
+  {r:'impossible',cat:'Prog',q:'Qu\'est-ce que le lambda calcul (λ-calcul) ?',c:['Calcul matriciel','Protocole de chiffrement','Modèle de calcul basé sur les fonctions anonymes et la substitution','Algorithme de tri fonctionnel'],a:2,x:'λ-calcul (Church, 1930s) : base théorique des langages fonctionnels. Toute computation = application de fonctions anonymes.'},
+  {r:'impossible',cat:'Sécurité',q:'Qu\'est-ce qu\'une attaque par canal auxiliaire (side-channel) ?',c:['Exploitation d\'informations physiques (temps, énergie) plutôt que du code','Injection SQL indirecte','Type de MITM avancé','Attaque via un port réseau auxiliaire'],a:0,x:'Side-channel : on déduit des secrets en mesurant le temps d\'exécution, la consommation électrique, les émissions EM... sans attaquer l\'algo.'},
+  {r:'impossible',cat:'Prog',q:'Dans la machine de Turing, qu\'est-ce qu\'un état "halting" ?',c:['Erreur de lecture de bande','État final où la machine s\'arrête','Boucle infinie détectée','Débordement de pile'],a:1,x:'Halt = la machine de Turing atteint un état accepteur/rejeteur et s\'arrête. Le "halting problem" (décider si elle s\'arrête) est indécidable.'},
+];
+
+let score=0,opened=0,streak=0,hist=[];
+const reelEl=document.getElementById('reel');
+const rWrap=document.getElementById('rouletteWrap');
+const openBtn=document.getElementById('openBtn');
+const resPanel=document.getElementById('resultPanel');
+const LETTERS=['A','B','C','D'];
+
+function rollRarity(){
+  const total=Object.values(R).reduce((s,v)=>s+v.w,0);
+  let rand=Math.random()*total;
+  for(const key in R){rand-=R[key].w;if(rand<=0)return key;}
+  return 'classified';
+}
+function pickQ(rarity){
+  const list=QS.filter(q=>q.r===rarity);
+  if(!list.length)return QS[0];
+  return list[Math.floor(Math.random()*list.length)];
+}
+function makeCard(rarity){
+  const d=document.createElement('div');
+  d.className='rcard '+R[rarity].cls;
+  d.innerHTML='<div class="rcard-inner"><img class="rcard-img" src="'+R[rarity].img+'" alt="'+R[rarity].label+'"><span class="rlabel">'+R[rarity].label+'</span></div>';
+  return d;
+}
+function updateCentering(){
+  const wRect=rWrap.getBoundingClientRect();const cx=wRect.left+wRect.width/2;
+  reelEl.querySelectorAll('.rcard').forEach(c=>{
+    const r=c.getBoundingClientRect();
+    if(Math.abs(r.left+r.width/2-cx)<80)c.classList.add('centered');
+    else c.classList.remove('centered');
+  });
+}
+function buildIdleReel(){
+  reelEl.innerHTML='';reelEl.style.transition='none';reelEl.style.transform='translateX(0)';
+  for(let i=0;i<14;i++)reelEl.appendChild(makeCard(rollRarity()));
+  updateCentering();
+}
+buildIdleReel();
+
+openBtn.addEventListener('click',function(){
+  if(spinning)return;
+  
+  if(!canOpenMore()){
+    document.getElementById('noTokensMsg').style.display='block';
+    document.getElementById('noTokensTxt').textContent='Limite de '+MAX_OPENS+' ouvertures atteinte !';
+    return;
+  }
+  
+  if(getTokens()<OPEN_COST){
+    document.getElementById('noTokensMsg').style.display='block';
+    document.getElementById('noTokensTxt').textContent='Pas assez de jetons ! (besoin : '+OPEN_COST+')';
+    return;
+  }
+  
+  setTokens(getTokens()-OPEN_COST);
+  setOpens(getOpens()+1);
+  pushHistory('📦 Ouverture — Caisse Expert','-'+OPEN_COST);
+  showCostPopup();
+
+  spinning=true;answered=false;openBtn.disabled=true;
+  document.getElementById('noTokensMsg').style.display='none';
+  resPanel.classList.remove('show');
+  document.getElementById('feedbackDiv').classList.remove('show');
+
+  const rarity=rollRarity();
+  currentQ=pickQ(rarity);
+
+  reelEl.innerHTML='';reelEl.style.transition='none';reelEl.style.transform='translateX(0)';
+  const BEFORE=5,SPIN=40,WIN_I=BEFORE+SPIN;
+  for(let i=0;i<WIN_I;i++)reelEl.appendChild(makeCard(rollRarity()));
+  const winCard=makeCard(rarity);
+  reelEl.appendChild(winCard);
+  for(let i=0;i<6;i++)reelEl.appendChild(makeCard(rollRarity()));
+
+  const wRect=rWrap.getBoundingClientRect();
+  const winRect=winCard.getBoundingClientRect();
+  const target=wRect.left+wRect.width/2-(winRect.left+winRect.width/2);
+  const finalX=target+(Math.random()-.5)*18;
+
+  reelEl.getBoundingClientRect();
+  let startTime=null;const duration=5200;
+  function anim(ts){
+    if(!startTime)startTime=ts;
+    const p=ts-startTime;const t=Math.min(p/duration,1);
+    const ease=1-Math.pow(1-t,4);
+    reelEl.style.transform='translateX('+Math.round(ease*finalX)+'px)';
+    updateCentering();
+    if(p<duration){requestAnimationFrame(anim);}
+    else{
+      reelEl.style.transform='translateX('+Math.round(target)+'px)';
+      updateCentering();winCard.classList.add('winner');
+      setTimeout(function(){showQuestion();spinning=false;},380);
+    }
+  }
+  requestAnimationFrame(anim);
+});
+
+function showQuestion(){
+  opened++;document.getElementById('s-opened').textContent=opened;
+  resPanel.classList.add('show');
+  const rb=document.getElementById('rbadge');
+  rb.textContent=R[currentQ.r].label;rb.className='rbadge '+R[currentQ.r].badge;
+  document.getElementById('rcat').textContent=currentQ.cat;
+  document.getElementById('rpts').textContent='+'+R[currentQ.r].pts+' 🪙 si correct';
+  document.getElementById('questionTxt').textContent=currentQ.q;
+  const cDiv=document.getElementById('choicesDiv');cDiv.innerHTML='';
+  currentQ.c.forEach(function(text,i){
+    const btn=document.createElement('button');
+    btn.className='cbtn';btn.setAttribute('data-letter',LETTERS[i]);btn.textContent=text;
+    btn.addEventListener('click',function(){answer(i);});
+    cDiv.appendChild(btn);
+  });
+  resPanel.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function answer(idx){
+  if(answered)return;answered=true;
+  const btns=document.getElementById('choicesDiv').querySelectorAll('.cbtn');
+  btns.forEach(function(b){b.disabled=true;});
+  const correct=idx===currentQ.a;
+  btns[currentQ.a].classList.add(correct?'correct':'reveal');
+  if(!correct)btns[idx].classList.add('wrong');
+
+  const gain=correct?R[currentQ.r].pts:0;
+  score+=gain;streak=correct?streak+1:0;
+  document.getElementById('s-score').textContent=score;
+  document.getElementById('s-streak').textContent=streak;
+
+  if(correct){
+    const cur=getTokens();
+    setTokens(cur+gain);
+    pushHistory('✅ Bonne réponse — '+R[currentQ.r].label,'+'+gain);
+    showTokenPopup(gain);
+    launchConfetti(currentQ.r);
+  }
+
+  const sgain=document.getElementById('sgain');
+  sgain.textContent=correct?'+'+gain+' 🪙':'-0';
+  sgain.className='sgain '+(correct?'pos':'zero');
+  document.getElementById('expl').textContent=currentQ.x;
+  document.getElementById('feedbackDiv').classList.add('show');
+
+  hist.unshift({q:currentQ.q,correct,r:currentQ.r,pts:gain});
+  renderHist();
+
+  setTimeout(function(){checkCanOpen();},600);
+}
+
+function renderHist(){
+  const histEl=document.getElementById('historyEl');histEl.classList.add('show');
+  const hlist=document.getElementById('hlist');hlist.innerHTML='';
+  hist.slice(0,12).forEach(function(h){
+    const el=document.createElement('div');
+    el.className='hitem';el.style.borderLeftColor=R[h.r].color;
+    el.innerHTML='<span class=\"hq\">'+h.q+'</span><span class=\"hpts '+(h.pts>0?'pos':'zero')+'\">'+(h.pts>0?'+'+h.pts+' 🪙':'-0')+'</span><span class=\"hrar\">'+R[h.r].label+'</span>';
+    hlist.appendChild(el);
+  });
+}
+
+window.addEventListener('focus',()=>{updateTokenUI();updateOpensUI();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){updateTokenUI();updateOpensUI();}});
+</script>
+</body>
+</html>
